@@ -18,7 +18,7 @@ const config: IThreeNativeConfig = {
     // Set a number to override it, or 0 to remove the ceiling.
   },
   window: {
-    title: "demo_game",
+    title: "หิมพานต์",
     width: 1280,
     height: 720,
     maximized: false,
