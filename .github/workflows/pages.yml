@@ -1,0 +1,44 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:web
+        env:
+          BASE_PATH: ./
+      # The packager writes these links from the domain root whatever the base is.
+      # The bundles are source clips for tools/retarget.py; the game never loads them.
+      - run: |
+          perl -pi -e 's#href="/(favicon\.svg|icon\.png|manifest\.webmanifest)"#href="./$1"#g' dist/index.html
+          perl -pi -e 's#"src": "/#"src": "./#' dist/manifest.webmanifest
+          rm -rf dist/assets/bundles
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
