@@ -190,6 +190,10 @@ export function dress(fighter: IDressable, look: Look): Object3D[] {
     sword.add(createWake());
     fighter.figure.add(sword);
     poseSword(sword, 0, 0);
+    // Face and hands only; the hair and the robe already throw their shadow.
+    fighter.figure.getObjectByName("body")?.traverse((skin) => {
+      skin.castShadow = false;
+    });
   } else if (look === "yaksha") hold("r", club(), [0.6, 0, 0]);
   fighter.pose("idle", 0);
   return held;
@@ -211,7 +215,7 @@ export function poseSword(sword: Object3D, aloft: number, seconds: number): void
   const wake = sword.getObjectByName("wake");
   if (wake !== undefined) wake.visible = at > 0.5;
 }
-const UNDERFOOT = new Vector3(0, -0.06, 0.1);
+const UNDERFOOT = new Vector3(0, -0.033, -0.1);
 
 /** The light the blade leaves behind it: bright at the hilt, gone two metres back. */
 function createWake(): Mesh {

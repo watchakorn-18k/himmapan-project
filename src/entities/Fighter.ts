@@ -10,6 +10,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
+import type { SwordStance } from "./SwordStance.js";
 import { type IActionRpgConventions, preparePlayerConventions } from "../conventions.js";
 import { createFootShadow } from "../render/props.js";
 import type { GameState } from "../state.js";
@@ -61,7 +62,7 @@ function halve(clips: readonly AnimationClip[]) {
   return cut;
 }
 
-const wrap = (angle: number): number =>
+export const wrap = (angle: number): number =>
   MathUtils.euclideanModulo(angle + Math.PI, Math.PI * 2) - Math.PI;
 
 /** How each run of `sway_*` bones hangs: wings are springy, cloth is loose. */
@@ -88,6 +89,8 @@ export abstract class Fighter {
   /** The rigged root, offset so the soles meet the capsule. Gameplay animates and aims this. */
   readonly figure = new Group();
   readonly conventions: IActionRpgConventions;
+  /** What a rider's body does on the sword, laid over the clips. */
+  protected stance: SwordStance | undefined;
   /** Off the ground: the legs stand still however fast the body goes. */
   protected aloft = false;
   readonly #torso: AnimationPlayer;
@@ -107,8 +110,14 @@ export abstract class Fighter {
   readonly #spinePose = new Quaternion();
   readonly #turn = new Quaternion();
   readonly #axis = new Vector3();
+  readonly #across = new Vector3();
   readonly #velocity = new Vector3();
   readonly #push = new Vector3();
+  /** The heading of what the fighter sits astride; without one it stands on its own feet. */
+  protected saddle: number | undefined;
+  /** 0 on foot, 1 with the legs round the animal. */
+  protected astride = 0;
+  readonly #thighPose = [new Quaternion(), new Quaternion()];
   /** Radians the hips are turned away from the chest, so the legs run where the body goes. */
   #twist = 0;
   /** The heading an aimed action is turning to. */
@@ -161,6 +170,8 @@ export abstract class Fighter {
         ? []
         : [{ a: new Vector3(), b: new Vector3(), from, radius: 0.1 * (options.scale ?? 1), to }];
     });
+    for (const [side, { from }] of this.#thighs.entries())
+      this.#thighPose[side]?.copy(from.quaternion);
     const sway: SpringBoneChain3D[] = [];
     this.character.root.traverse((object) => {
       if (!(object instanceof Bone) || !/^sway_.*_01$/u.test(object.name)) return;
@@ -186,7 +197,7 @@ export abstract class Fighter {
   }
 
   /** Freeze the rig in a clip at a moment: `dress` aims a weapon in the pose that uses it. */
-  pose(action: "attack" | "idle", seconds: number): void {
+  pose(action: "attack" | "idle" | "ride", seconds: number): void {
     this.play(action, { fade: 0 });
     this.character.update(seconds);
     this.#torso.update(seconds);
@@ -260,7 +271,8 @@ export abstract class Fighter {
       ...(speed === undefined ? {} : { speed }),
     };
     this.#torso.play(clip, how);
-    if (!UPPER.has(action) || this.#velocity.length() < 0.5) this.character.play(clip, how);
+    if (!UPPER.has(action) || (this.saddle === undefined && this.#velocity.length() < 0.5))
+      this.character.play(clip, how);
     if (this.#actionRemaining === 0) this.#aim = undefined;
     // A flinch is a reaction to an enemy, not an action the fighter chose: it never replaces the record.
     if (this.#actionRemaining > 0 && action !== "hit")
@@ -291,7 +303,7 @@ export abstract class Fighter {
     this.#lean(dt, velocity);
     const speed = Math.hypot(velocity.x, velocity.z);
     const moving = speed > 0.15 && !this.aloft;
-    const goal = this.busy ? this.#aim : heading;
+    const goal = this.busy ? this.#aim : (this.saddle ?? heading);
     if (goal !== undefined) {
       const rate = this.#aim === undefined ? 13 : 24;
       const from = this.figure.rotation.y;
@@ -301,7 +313,11 @@ export abstract class Fighter {
     // the legs run backwards instead.
     let twist = 0;
     let gait = moving ? "walk" : "idle";
-    if (moving && this.busy && UPPER.has(this.#action)) {
+    if (this.saddle !== undefined) {
+      // The hips stay with the animal, whichever way the blade goes.
+      twist = MathUtils.clamp(wrap(this.saddle - this.figure.rotation.y), -1.2, 1.2);
+      gait = "ride";
+    } else if (moving && this.busy && UPPER.has(this.#action)) {
       twist = wrap(Math.atan2(velocity.x, velocity.z) - this.figure.rotation.y);
       if (Math.abs(twist) > 1.75 && this.clips["back"] !== undefined) {
         twist = wrap(twist + Math.PI);
@@ -318,7 +334,8 @@ export abstract class Fighter {
       this.character.play(clip, loop);
       this.#torso.play(clip, loop);
     } else if (UPPER.has(this.#action)) {
-      if (moving || this.character.current !== this.#torso.current) this.character.play(clip, loop);
+      if (moving || gait === "ride" || this.character.current !== this.#torso.current)
+        this.character.play(clip, loop);
       // The stroke is over but the next one is not ready: the arms come down instead of freezing.
       if (this.#torso.finished) this.#torso.play(clip, loop);
     }
@@ -342,8 +359,11 @@ export abstract class Fighter {
    * changes, so the waist twist is taken off before they run and put back after.
    */
   #advance(dt: number): void {
+    this.stance?.lift();
     this.#pelvis?.quaternion.copy(this.#pelvisPose);
     this.#spine?.quaternion.copy(this.#spinePose);
+    for (const [side, { from }] of this.#thighs.entries())
+      from.quaternion.copy(this.#thighPose[side] as Quaternion);
     this.character.update(dt);
     const gait = this.character.current;
     if (gait !== undefined && gait === this.#torso.current && !this.busy)
@@ -351,12 +371,26 @@ export abstract class Fighter {
         this.character.clip(gait),
       ).time;
     this.#torso.update(dt);
+    // The players only queue a tick. Reading one runs it now, so it cannot undo the stance below.
+    if (this.stance !== undefined) Reflect.get(this.#torso, "finished");
     if (this.#pelvis !== undefined) this.#pelvisPose.copy(this.#pelvis.quaternion);
     if (this.#spine !== undefined) this.#spinePose.copy(this.#spine.quaternion);
+    for (const [side, { from }] of this.#thighs.entries())
+      this.#thighPose[side]?.copy(from.quaternion);
     if (Math.abs(this.#twist) > 0.001) {
-      this.#yaw(this.#pelvis, this.#twist);
-      this.#yaw(this.#spine, -this.#twist);
+      this.#turnBone(this.#pelvis, UP, this.#twist);
+      this.#turnBone(this.#spine, UP, -this.#twist);
     }
+    if (this.astride > 0) {
+      // The clip sits on a chair: the knees drop, then open round the animal's flanks.
+      const heading = this.figure.rotation.y + this.#twist;
+      this.#across.set(Math.cos(heading), 0, -Math.sin(heading));
+      for (const [side, { from }] of this.#thighs.entries()) {
+        this.#turnBone(from, this.#across, 0.55 * this.astride);
+        this.#turnBone(from, UP, (side === 0 ? 0.7 : -0.7) * this.astride);
+      }
+    }
+    this.stance?.lay(dt);
     // Under the hips, not the capsule: a roll or a fall carries the body away from its origin.
     if (this.#pelvis !== undefined) {
       this.mesh.worldToLocal(this.#pelvis.getWorldPosition(this.#shadow.position));
@@ -371,11 +405,11 @@ export abstract class Fighter {
     for (const chain of this.#sway) chain.step(dt);
   }
 
-  /** Turn one bone about the world's up axis, whatever its own axes are. */
-  #yaw(bone: Object3D | undefined, angle: number): void {
+  /** Turn one bone about an axis of the world, whatever its own axes are. */
+  #turnBone(bone: Object3D | undefined, axis: Vector3, angle: number): void {
     if (bone?.parent == null) return;
     bone.parent.updateWorldMatrix(true, false);
-    this.#axis.copy(UP).applyQuaternion(bone.parent.getWorldQuaternion(this.#turn).invert());
+    this.#axis.copy(axis).applyQuaternion(bone.parent.getWorldQuaternion(this.#turn).invert());
     bone.quaternion.premultiply(this.#turn.setFromAxisAngle(this.#axis, angle));
   }
 

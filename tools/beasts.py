@@ -242,7 +242,43 @@ def gate():
         hard += curve(vein, [.012, .034, .038, .032, .01], G) + [ball((s * 1.97, y, .235 - y * .03), (.05, .07, .03), G, 8) for y in (.62, 1.02, 1.42)]
     limb("body", soft, hard, tris=2600, voxel=.028, rough=.06, grain=8, smooth=2, paint=lambda x, y, z: M if noise.noise(V((x, y, z)) * 3.4) + (.5 - y) * .3 > .2 else N if noise.noise(V((x, y, z)) * 9) > .12 else None)
 
-BODIES = dict(gate=gate, crab=crab, spider=spider, scorpion=scorpion, serpent=serpent, tiger=tiger, lion=lion, bee=bee, bat=bat, bird=bird, jelly=jelly, krasue=krasue, toad=toad, crystal=crystal, coral=coral, mushroom=mushroom)
+# ---- the swordsman's mount: a swamp buffalo under a red cloth, its legs in two pieces so the knees fold ----
+def drape(bms, z0, z1, spread, role=N, lift=.022, rows=9, cols=14):
+    """A cloth over a back: rays from outside find the skin, and the cloth lies `lift` above it. Returns it and its hem."""
+    trees = [BVHTree.FromBMesh(bm) for bm, _ in bms]
+    def on(a, z):
+        way = V((sin(a), cos(a), 0)); far = V((0, .9, z)) + way * 2
+        return V((0, .9, z)) + way * (2 - min(h[3] for h in (t.ray_cast(B(far), B(-way)) for t in trees) if h[3]) + lift)
+    grid = [[on((c / cols * 2 - 1) * spread, z0 + (z1 - z0) * r / rows) for c in range(cols + 1)] for r in range(rows + 1)]
+    bm = bmesh.new(); vs = [[bm.verts.new(B(p)) for p in row] for row in grid]
+    for r in range(rows):
+        for c in range(cols): bm.faces.new((vs[r][c], vs[r][c + 1], vs[r + 1][c + 1], vs[r + 1][c]))
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.03)
+    return (bm, role), [grid[0], grid[-1], [row[0] for row in grid], [row[-1] for row in grid]]
+def cord(points, r, role=N):
+    """A thin line: four-sided rods, no joints."""
+    return [rod(a, b, r, role=role, seg=4) for a, b in zip(points, points[1:])]
+def buffalo():
+    for s, side in ((1, "l"), (-1, "r")):
+        for front in (True, False):
+            end = "f" if front else "b"; x = s * .2; z = .44 if front else -.62; hip = (x, .86, z); knee = (x, .43, z + .02) if front else (x, .45, z - .1)
+            limb(f"leg_{end}{side}", curve([hip, (x * 1.05, .64, z + (.02 if front else .06)), knee], [.17 if front else .2, .125 if front else .15, .082]), at=hip, tris=300, voxel=.024)
+            foot = (x, .1, z + .02 if front else z - .04)
+            limb(f"shin_{end}{side}", curve([knee, tuple((a + b) / 2 for a, b in zip(knee, foot)), foot], [.082, .058, .068]), [p for k in (-1, 1) for p in (rod((x + k * .036, 0, foot[2] + .035), (x + k * .03, .1, foot[2] + .015), .058, .044, M, 8),)], at=knee, tris=240, voxel=.02)
+    trunk = [ball((0, .92, .42), (.32, .37, .42)), ball((0, .86, -.1), (.385, .37, .56)), ball((0, .94, -.6), (.32, .33, .36)), ball((0, 1.15, .4), (.14, .16, .3)), ball((0, 1.05, .8), (.18, .24, .3)), ball((0, .82, .72), (.12, .2, .2))] + both(lambda s: [ball((s * .2, .88, .42), (.16, .28, .21)), ball((s * .19, .9, -.6), (.17, .29, .26)), ball((s * .16, 1.17, -.58), (.075, .06, .1))])
+    cloth, hems = drape(trunk, -.42, .2, 1.45)
+    trim = [p for hem in hems for p in cord([tuple(q) for q in hem], .02, G)]
+    girth = [p for s in (1, -1) for p in cord([(s * .39 * sin(a), .86 - .385 * cos(a), -.1) for a in (0, .4, .8, 1.2, 1.6)], .024)] + cord([(sin(a / 14 * tau) * .225, .93 - cos(a / 14 * tau) * .3, .84 - .1 * abs(sin(a / 28 * tau))) for a in range(15)], .02)
+    limb("body", trunk, [cloth] + trim + girth + [ball((0, .575, .85), (.055, .065, .055), G, 10)], tris=2300, voxel=.026, rough=.01, grain=6)
+    head = [ball((0, 1.12, 1.02), (.15, .165, .2)), ball((0, 1.02, 1.2), (.115, .125, .19)), ball((0, .95, 1.34), (.115, .095, .1), M), ball((0, .95, 1.13), (.09, .08, .18)), ball((0, 1.05, .88), (.15, .19, .16)), ball((0, 1.23, 1.0), (.11, .06, .09))] + both(lambda s: [ball((s * .11, 1.13, 1.1), (.05, .04, .07)), *curve([(s * .12, 1.13, .93), (s * .24, 1.1, .9), (s * .36, 1.03, .88)], [.045, .062, .014])])
+    def horn(s):
+        path = [(.07, 1.24, .98), (.22, 1.25, .92), (.38, 1.29, .82), (.51, 1.38, .72), (.56, 1.51, .64), (.52, 1.64, .6), (.42, 1.74, .6)]
+        return curve([(s * x, y, z) for x, y, z in path], [.075, .072, .062, .05, .037, .023, .004], M)
+    face = both(lambda s: horn(s) + [ball((s * .142, 1.135, 1.12), .024, M, 10), ball((s * .155, 1.142, 1.128), .011, G, 8), ball((s * .05, .97, 1.425), (.026, .02, .014), M, 8)] + cord([(s * .03, .93, 1.44), (s * .128, 1.0, 1.28), (s * .165, 1.12, 1.0), (s * .19, 1.16, .84)], .013))
+    limb("head", head, face, at=(0, 1.1, .84), tris=1500, voxel=.018, smooth=3)
+    limb("tail", curve([(0, 1.08, -.9), (0, .95, -1.0), (0, .7, -1.03), (0, .5, -1.02)], [.045, .032, .024, .02]) + [ball((0, .42, -1.02), (.045, .12, .045), M, 10)], at=(0, 1.08, -.9), tris=260, voxel=.018)
+
+BODIES = dict(gate=gate, crab=crab, spider=spider, scorpion=scorpion, serpent=serpent, tiger=tiger, buffalo=buffalo, lion=lion, bee=bee, bat=bat, bird=bird, jelly=jelly, krasue=krasue, toad=toad, crystal=crystal, coral=coral, mushroom=mushroom)
 
 def main(out, only=()):
     """Each body gets a scene of its own, so nothing that is already open in Blender is touched."""

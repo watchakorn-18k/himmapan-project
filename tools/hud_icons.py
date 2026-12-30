@@ -48,6 +48,11 @@ icon("immortal-attack", (110, 215, 255), lambda g, s, n: (jian(g, n, .47, .53, -
 icon("immortal-skill", (120, 190, 255), lambda g, s, n: [jian(g, n, .5 + math.cos(k * math.tau / 8) * .27, .5 + math.sin(k * math.tau / 8) * .27, k * math.tau / 8, .22) for k in range(8)] + [blob(g, n, .5, .5, .045)])
 def rider(g, n): jian(g, n, .47, .74, -.12, .6); blob(g, n, .5, .24, .06); g.polygon([(x * n, y * n) for x, y in ((.45, .31), (.56, .31), (.64, .66), (.38, .68))], fill=255); [crescent(g, n, .3 + k * .32, .92, .1, -2.9, -.3, .03) for k in range(2)]
 icon("immortal-fly", (170, 235, 255), lambda g, s, n: rider(g, n))
+def horned(g, s, n):
+    for side in (1, -1): crescent(g, n, .5 + side * .15, .3, .2, *((-.9, 1.7) if side > 0 else (math.pi + .9, math.pi - 1.7)), .07)
+    g.polygon([(x * n, y * n) for x, y in ((.36, .42), (.64, .42), (.66, .56), (.59, .82), (.41, .82), (.34, .56))], fill=255); [g.polygon([(( .5 + k * x) * n, y * n) for x, y in ((.15, .47), (.33, .52), (.16, .58))], fill=255) for k in (1, -1)]
+    for x in (.42, .58): blob(s, n, x, .55, .022, (40, 16, 8, 255)); blob(s, n, .5 + (x - .5) * .55, .76, .016, (40, 16, 8, 255))
+icon("swordsman-ride", (255, 170, 90), horned)
 def yan(g, s, n):
     s.polygon([(.36 * n, .3 * n), (.66 * n, .26 * n), (.7 * n, .86 * n), (.38 * n, .88 * n)], fill=(226, 178, 84, 255)); [s.line([(.41 * n, y * n), (.64 * n, (y - .02) * n)], fill=(150, 24, 16, 255), width=int(.02 * n)) for y in (.62, .69, .76, .83)]; s.ellipse([.44 * n, .38 * n, .6 * n, .54 * n], outline=(150, 24, 16, 255), width=int(.02 * n)); fire(g, n, .52, .62, 1.05)
 icon("talisman", (255, 110, 30), yan)

@@ -40,6 +40,8 @@ export const WILDS = [
 type Wild = (typeof WILDS)[number];
 export type Growth = Extract<Wild, "coral" | "crystal" | "mushroom">;
 export type Body = Exclude<Wild, Growth | "gate">;
+/** No beast of the wilds: the swordsman calls it (`assets/wilds/buffalo.glb`), so only he loads it. */
+type Steed = "buffalo";
 export type WildModels = Readonly<Record<Wild, { readonly scene: Object3D }>>;
 export interface IPaint {
   readonly hide?: number;
@@ -182,6 +184,38 @@ function trot(limbs: Limbs): Move {
   };
 }
 
+/** The buffalo: three beats, the knees folding as each leg comes forward, and a seat that goes along. */
+function canter(limbs: Limbs, whole: Group): Move {
+  const legs = (["br", "bl", "fr", "fl"] as const).map((name, index) => {
+    const [leg, shin] = [get(limbs, `leg_${name}`), get(limbs, `shin_${name}`)];
+    shin.position.sub(leg.position);
+    leg.add(shin);
+    return { beat: Math.ceil(index / 2) * 2.1 + (index === 2 ? 0.5 : 0), leg, shin };
+  });
+  const [body, head, tail] = [get(limbs, "body"), get(limbs, "head"), get(limbs, "tail")];
+  const seat = new Object3D();
+  seat.name = "seat";
+  seat.position.set(0, 1.24, -0.1);
+  body.add(seat);
+  let [gait, was, then] = [0, 0, 0];
+  return (stride, time) => {
+    const dt = time - then;
+    // Standing, the legs come back under it.
+    const pace = dt > 0 ? (stride - was) / dt : 0;
+    gait = MathUtils.damp(gait, Math.min(1, pace / 9), 9, dt);
+    [was, then] = [stride, time];
+    const at = stride * 0.9;
+    for (const { beat, leg, shin } of legs) {
+      leg.rotation.x = Math.sin(at - beat) * 0.52 * gait;
+      shin.rotation.x = Math.max(0, -Math.cos(at - beat)) * 0.95 * gait;
+    }
+    whole.position.y = (0.03 + Math.sin(at + 0.6) * 0.045) * gait;
+    body.rotation.x = Math.sin(at - 0.8) * 0.045 * gait;
+    head.rotation.x = Math.sin(at + 0.4) * 0.09 * gait + Math.sin(time * 1.2) * 0.035;
+    tail.rotation.set(0.35 * gait, 0, Math.sin(time * 2.3) * 0.3);
+  };
+}
+
 /** One wing is sculpted; the other is its mirror. The whole of it hangs in the air and bobs. */
 function flap(rate: number, swing: number): (limbs: Limbs, whole: Group) => Move {
   return (limbs, whole) => {
@@ -262,10 +296,11 @@ function slither(limbs: Limbs, whole: Group): Move {
   };
 }
 
-const MOVES: Readonly<Record<Body, (limbs: Limbs, whole: Group) => Move>> = {
+const MOVES: Readonly<Record<Body | Steed, (limbs: Limbs, whole: Group) => Move>> = {
   bat: flap(11, 0.65),
   bee: flap(46, 0.5),
   bird: flap(8, 0.6),
+  buffalo: canter,
   crab: crawl,
   jelly: drift,
   krasue: drift,
@@ -276,9 +311,13 @@ const MOVES: Readonly<Record<Body, (limbs: Limbs, whole: Group) => Move>> = {
   tiger: trot,
   toad: hop,
 };
-const FLIES: ReadonlySet<Body> = new Set(["bat", "bee", "bird", "jelly", "krasue"]);
+const FLIES: ReadonlySet<Body | Steed> = new Set(["bat", "bee", "bird", "jelly", "krasue"]);
 
-export function createCreature(models: WildModels, kind: IKind, body: Body): ICreature {
+export function createCreature<B extends Body | Steed>(
+  models: Readonly<Record<B, { readonly scene: Object3D }>>,
+  kind: Omit<IKind, "body">,
+  body: B,
+): ICreature {
   const object = new Group();
   object.name = "creature";
   object.scale.setScalar(kind.size ?? 1);

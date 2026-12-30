@@ -213,8 +213,9 @@ export function createForestMap(
       Math.min(...paths.map(([a, b]) => toLine(x, z, a, b))) - OPEN,
     );
     for (const { radius, x: ix, z: iz } of islands) {
-      const boulder = radius + noise(x / 1.7 + 9, z / 1.7) * 0.7 - Math.hypot(x - ix, z - iz);
-      into = Math.max(into, boulder);
+      const boulder = radius - Math.hypot(x - ix, z - iz);
+      // Too far off to matter however ragged its edge is, as nearly all of them are.
+      if (boulder + 0.7 > into) into = Math.max(into, boulder + noise(x / 1.7 + 9, z / 1.7) * 0.7);
     }
     return into;
   };

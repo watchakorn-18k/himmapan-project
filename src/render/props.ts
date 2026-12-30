@@ -102,7 +102,7 @@ export function bakeByMaterial(parts: readonly Mesh[], into: Group, name: string
 
 /** One soft disc, a metre in radius: solid in the middle, fading out to a clear rim. */
 function softDisc(shade: 0 | 1): RingGeometry {
-  const disc = new RingGeometry(0, 1, 28, 8).rotateX(-Math.PI / 2);
+  const disc = new RingGeometry(0, 1, 24, 5).rotateX(-Math.PI / 2);
   const at = disc.getAttribute("position");
   const colors: number[] = [];
   for (let index = 0; index < at.count; index += 1) {

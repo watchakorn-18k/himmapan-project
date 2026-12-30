@@ -2,6 +2,7 @@ import {
   GPUParticles3D,
   Scene,
   type SceneFrame,
+  addInSlices,
   afterPhysics,
   createRandom,
   getPlatform,
@@ -12,7 +13,7 @@ import { type IEnvironmentSample, sampleEnvironment } from "@threenative/core/re
 import { CastPool, SpellWorld, createFireball } from "@threenative/core/spells";
 import { createFire, createFireflies, createGroundMist } from "@threenative/core/vfx";
 import { Spits } from "../abilities/Spits.js";
-import { type WildModels, WILDS } from "../render/creatures.js";
+import { createCreature, type WildModels, WILDS } from "../render/creatures.js";
 import { createPools } from "../render/pools.js";
 import { createWeather } from "../render/weather.js";
 import { CollisionShape3D, type IPhysicsContext, buildStaticColliders } from "@threenative/physics";
@@ -28,12 +29,12 @@ import { ITEMS, Inventory, type ItemId, type ItemStack } from "../items/Inventor
 import { describeDrops, rollDrops } from "../loot/drops.js";
 import { emitPlaytestEvent } from "../playtest-events.js";
 import { CAMP_AURA, GROUNDS, groundsOf, shrineName } from "../level/areas.js";
-import { WAYPOINTS, createForestMap } from "../level/forest-map.js";
+import { type IForestMap, WAYPOINTS, createForestMap } from "../level/forest-map.js";
 import { hydrateProgress, loadProgress, saveProgress } from "../progress.js";
 import { VIEW_TURN, createDungeonCamera } from "../render/camera.js";
 import { Blades } from "../abilities/Blades.js";
 import { type Beast, createShot, FEMALE, type Look, LOOKS } from "../render/costumes.js";
-import { STRIP, createDungeon } from "../render/dungeon.js";
+import { type IDungeon, STRIP, createDungeon } from "../render/dungeon.js";
 import {
   type ForestModels,
   type ISurfaceTextures,
@@ -122,6 +123,10 @@ const BLADES = { count: 8, damage: 7, range: 9, speed: 18, spread: 0.02 } as con
 const FLIGHT = { cost: 10, drain: 9 } as const;
 /** How near the temple's door a flyer drops to pass under its lintel. */
 const LINTEL = 4.5;
+/** Slate skin, black horns and hooves, a red cloth with a gilded hem. */
+const BUFFALO = { glow: 0x8a5a14, hide: 0x3d3933, mane: 0xa81f14, mark: 0x1c1919, name: "buffalo" };
+/** Beasts made in one frame of a crossing: a few milliseconds each. */
+const UNBORN_A_FRAME = 3;
 const UP = new Vector3(0, 1, 0);
 
 function itemId(value: string): value is ItemId {
@@ -157,6 +162,26 @@ const STEP = 4;
 /** Metres in which a shrine wakes, and in which a living beast keeps the hero from its counter. */
 const SHRINE_REACH = 2.3;
 const UNSAFE = 7;
+
+/** The plan drawn last: leaving for a ground draws it, and arriving there reads it again. */
+let drawn: { readonly of: string; readonly map: IForestMap } | undefined;
+/** The plan of one ground of one hunt: the same every time it is walked. */
+function planOf(run: number, stage: number): IForestMap {
+  const of = `${run}/${stage}`;
+  if (drawn?.of !== of)
+    drawn = {
+      map: createForestMap(
+        createRandom(DROP_SEED + run + (stage - 1) * 1000),
+        stage >= GROUNDS,
+        groundsOf(run)[stage - 1]?.shape,
+      ),
+      of,
+    };
+  return drawn.map;
+}
+/** The gate back, then the gate on: each glows with the light of the place beyond. */
+const lightsOf = (run: number, stage: number): number[] =>
+  [-2, 0].map((step) => groundsOf(run)[stage + step]?.aura ?? CAMP_AURA);
 
 export class Play extends Scene<GameState, IPhysicsContext> {
   static override readonly initialState: GameState = {
@@ -212,6 +237,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     equippedItem: "",
     blades: 0,
     flying: 0,
+    riding: 0,
     gameOver: 0,
     gameWon: 0,
     health: 100,
@@ -240,7 +266,10 @@ export class Play extends Scene<GameState, IPhysicsContext> {
   #plants: ForestModels | undefined;
   #camp: CampModels | undefined;
   #wilds: WildModels | undefined;
+  #buffalo: IMannequin | undefined;
   #surfaces: ISurfaceTextures | undefined;
+  #dungeon: IDungeon | undefined;
+  #yard: ReturnType<typeof createCamp> | undefined;
 
   #environmentSample: IEnvironmentSample | undefined;
   #materialLighting: ReturnType<typeof createMaterialLighting> | undefined;
@@ -253,13 +282,16 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     const saved = await hydrateProgress(Play.initialState);
     const hero = saved.area === "camp" && isHeroId(saved.heroClass) ? saved.heroClass : undefined;
     const looks: readonly Look[] = hero === undefined ? LOOKS : [hero, ...FOLK];
-    const [maleClips, femaleClips, bodies, sky] = await Promise.all([
+    const rides = isHeroId(saved.heroClass) && HEROES[saved.heroClass].rides === true;
+    const [maleClips, femaleClips, bodies, sky, buffalo] = await Promise.all([
       ctx.assets.model<IMannequin>("fighters/clips-m.glb"),
       ctx.assets.model<IMannequin>("fighters/clips-f.glb"),
       Promise.all(looks.map((look) => ctx.assets.model<IMannequin>(`fighters/${look}.glb`))),
       // Only the photo-sky override reads the photograph; the atmosphere sky is computed.
       SKY_OPTIONS.sky === "photo" ? ctx.assets.texture("sky.jpg") : undefined,
+      rides ? ctx.assets.model<IMannequin>("wilds/buffalo.glb") : undefined,
     ]);
+    this.#buffalo = buffalo;
     this.#sky = sky;
     this.#fighters = Object.fromEntries(
       looks.map((look, index) => [
@@ -306,7 +338,34 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     this.#surfaces = { cliff, cliffNormal, ground, groundNormal, stone, stoneNormal };
     // Sky preparation stays behind the generated sky path, which knows which cloud data it needs.
     await prepareSky(ctx.assets.memo);
-    setupSky(ctx.scene, this.#sky, ctx.renderer.softwareAdapter !== undefined);
+    // The place is built here, a frame between each piece: all of it in enter() was one long freeze.
+    const { runs, stage } = saved;
+    const area = groundsOf(runs)[stage - 1] ?? groundsOf(runs)[0];
+    const place: (() => void)[] =
+      hero === undefined
+        ? [
+            () => void planOf(runs, stage),
+            () => {
+              this.#dungeon = createDungeon(
+                planOf(runs, stage),
+                area,
+                this.#wilds,
+                lightsOf(runs, stage),
+              );
+            },
+          ]
+        : [
+            () => {
+              this.#yard = createCamp(
+                this.#camp as CampModels,
+                createRandom(DROP_SEED),
+                area?.aura ?? CAMP_AURA,
+              );
+            },
+          ];
+    const paintSky = () =>
+      setupSky(ctx.scene, this.#sky, ctx.renderer.softwareAdapter !== undefined);
+    await addInSlices([...place, paintSky], (build) => build(), { marker: false, sliceSize: 1 });
     this.#environmentSample = await sampleEnvironment(ctx.renderer.raw, ctx.scene, {
       web: getPlatform().runtime === "web",
       rendererKind: ctx.renderer.kind,
@@ -326,6 +385,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       ...restored,
       blades: 0,
       flying: 0,
+      riding: 0,
       heroRequest: "",
       marks: [],
       near: "",
@@ -362,13 +422,6 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     };
 
     const camp = restored.area === "camp" && isHeroId(restored.heroClass);
-    /** The plan of one ground of one hunt: the same every time it is walked. */
-    const planOf = (run: number, stage: number) =>
-      createForestMap(
-        createRandom(DROP_SEED + run + (stage - 1) * 1000),
-        stage >= GROUNDS,
-        groundsOf(run)[stage - 1]?.shape,
-      );
     /**
      * Go to a ground of this hunt, or to the camp (0). `at` is where in it: the way in, the way on
      * from it, its waypoint, or the last shrine touched there; in the camp only its gate counts.
@@ -439,7 +492,6 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     };
 
     const camera = ctx.camera as PerspectiveCamera;
-    setupSky(ctx.scene, this.#sky, ctx.renderer.softwareAdapter !== undefined);
     const lighting = setupLighting(
       ctx.scene,
       ctx.renderer.raw as Parameters<typeof setupLighting>[1],
@@ -483,15 +535,11 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     if (!camp) setHour(ctx.scene, lighting.key, area?.light);
     const weather = camp || area?.air === undefined ? undefined : createWeather(area.air);
     for (const cloud of weather?.clouds ?? []) ctx.add(cloud);
-    // The gate back, then the gate on: each glows with the light of the place beyond.
-    const lights = [-2, 0].map((step) => grounds[restored.stage + step]?.aura ?? CAMP_AURA);
-    const dungeon = map === undefined ? undefined : createDungeon(map, area, this.#wilds, lights);
-    if (camp && this.#camp === undefined)
-      throw new Error("The camp was entered without its models.");
-    const yard =
-      camp && this.#camp !== undefined
-        ? createCamp(this.#camp, createRandom(DROP_SEED), area?.aura ?? CAMP_AURA)
-        : undefined;
+    const lights = lightsOf(restored.runs, restored.stage);
+    const dungeon = this.#dungeon;
+    const yard = this.#yard;
+    if ((camp ? yard : dungeon) === undefined)
+      throw new Error("Play.enter found another place than load() built.");
     const place = dungeon?.group ?? yard?.group;
     if (place !== undefined) ctx.add(place);
     const solids = dungeon?.solids ?? yard?.solids;
@@ -608,6 +656,9 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         saveProgress({ getState: () => ({ ...ctx.state.getState(), ...reborn() }) });
         emitPlaytestEvent({ entity: "player", name: "died" });
       },
+      this.#buffalo === undefined
+        ? undefined
+        : createCreature({ buffalo: this.#buffalo }, BUFFALO, "buffalo"),
     );
     playerRef.value = player;
     const boon = (id: BoonId): number => sumOf(ctx.state.getState().boons, id);
@@ -962,6 +1013,8 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     let boss: Enemy | undefined;
     let kinnariCourt = 0;
     const shown = new Set<Beast>(["vanara"]);
+    /** Beasts still to be made: a whole ground of them in one frame is a freeze. */
+    const unborn: (() => void)[] = [];
     for (const [index, spawn] of (map?.spawns ?? []).entries()) {
       const { beast, clearing, x, z } = spawn;
       const inCourt = map?.clearings[clearing]?.zone === 2;
@@ -971,14 +1024,21 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         : inCourt && kinnariCourt++ === 0
           ? "enemy.room-two"
           : `enemy.${index}`;
-      const enemy = addEnemy(id, new Vector3(x, 0.78, z), {
-        beast,
-        boss: spawn.boss,
-        health: HEALTH[beast],
-      });
-      if (spawn.boss) boss = enemy;
+      const rise = (): Enemy =>
+        addEnemy(id, new Vector3(x, 0.78, z), {
+          beast,
+          boss: spawn.boss,
+          health: HEALTH[beast],
+        });
       // One of each kind is enough to warm its shaders; the rest wait until the hero comes near.
-      enemy.mesh.visible = !shown.has(beast);
+      if (spawn.boss) boss = rise();
+      else if (shown.has(beast))
+        unborn.push(() => {
+          const enemy = rise();
+          enemy.mesh.visible = false;
+          this.#materialLighting?.enroll(enemy.mesh);
+        });
+      else rise();
       shown.add(beast);
     }
 
@@ -1035,6 +1095,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     const strike = (amount: number): void => {
       player.facingVector(facing);
       slash.swing(player.mesh.position, Math.atan2(facing.x, facing.z), player.sweep);
+      slash.object.position.y += player.lift;
       const sparks = player.attackOrigin();
       sparks.y = slash.object.position.y;
       burst(attackVfx, sparks, "vfx-attack");
@@ -1244,6 +1305,10 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         player.flying = true;
         burst(surgeVfx, player.mesh.position, "took-off");
       }
+    };
+    const ride = (): void => {
+      player.riding = !player.riding;
+      burst(surgeVfx, player.mesh.position, player.riding ? "mounted" : "dismounted");
     };
     const drinkLife = (): void => {
       if (player.dead || player.health >= player.maxHealth || !inventory.take("potion")) return;
@@ -1554,6 +1619,11 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         }
         return;
       }
+      // The light of the crossing lifts at `runReady`, once every beast is in its place.
+      if (unborn.length > 0) {
+        for (const rise of unborn.splice(0, UNBORN_A_FRAME)) rise();
+        return;
+      }
       trackPointer(dt);
       if (
         frameCtx.state.getState().heroRequest === "new" ||
@@ -1637,7 +1707,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
           mana >= MANA.skill
         )
           ability.cast();
-        if (asked("fly")) fly();
+        if (asked("fly")) (hero.rides === true ? ride : fly)();
         if (rolling && player.dodge()) emitPlaytestEvent({ entity: "player", name: "dodged" });
         if (!camp && asked("spell") && fireCooldown === 0 && mana >= MANA.talisman) {
           mana -= MANA.talisman;
@@ -1739,6 +1809,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       if (mana === 0) player.flying = false;
       frameState.blades = blades?.count ?? 0;
       frameState.flying = player.flying ? 1 : 0;
+      frameState.riding = player.riding ? 1 : 0;
       frameState.mana = Math.floor(mana);
       frameState.manaFlask = manaFlask;
       syncMarks();

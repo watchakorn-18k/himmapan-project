@@ -3,8 +3,10 @@ import { CharacterBody3D, CollisionShape3D } from "@threenative/physics";
 import { MathUtils, type Object3D, Vector3 } from "three";
 import { HEROES, type HeroId, type IHero, type IStroke } from "../heroes.js";
 import { dress, poseSword } from "../render/costumes.js";
+import type { ICreature } from "../render/creatures.js";
 import type { ITouchInput } from "../render/touch-controls.js";
-import { Fighter, type GameCtx, type IMannequin } from "./Fighter.js";
+import { Fighter, type GameCtx, type IMannequin, wrap } from "./Fighter.js";
+import { SwordStance } from "./SwordStance.js";
 
 export const WORLD_LAYER = 1;
 export const PLAYER_LAYER = 2;
@@ -39,6 +41,11 @@ const STAND = 0.78;
 const FLIGHT = { climb: 5, haste: 1.6, high: 2.2, low: 1.4 } as const;
 /** How quickly the body reaches the speed the stick asks for, per second. */
 const GRIP = 18;
+/**
+ * The buffalo. Like Twilight Princess's horse it has a high cap, a gentle start and a turn of its own
+ * (zeldaret/tp src/d/actor/d_a_horse.cpp:171, :183, :157), tuned down to a forest's clearings.
+ */
+const RIDE = { grip: 5, haste: 1.6, turn: 7 } as const;
 
 export class Player extends Fighter {
   readonly body: CharacterBody3D;
@@ -50,6 +57,14 @@ export class Player extends Fighter {
   haste = 1;
   /** Riding the sword, or on the way up to it. Never set for a class that cannot fly. */
   flying = false;
+  /** In the saddle. Never set for a class that has no animal. */
+  riding = false;
+  readonly #steed: ICreature | undefined;
+  readonly #seat: Object3D | undefined;
+  readonly #seatAt = new Vector3();
+  /** Where the figure stands in the capsule, and where its hips are when it sits. */
+  readonly #standing: number;
+  readonly #hips = new Vector3();
   /** Something hangs over the way: fly under it. */
   stoop = false;
   /** The blade an immortal rides. */
@@ -83,6 +98,7 @@ export class Player extends Fighter {
     health: number,
     onDamage: (amount: number) => void,
     onDeath: () => void,
+    steed?: ICreature,
   ) {
     const hero = HEROES[heroId];
     super(
@@ -93,6 +109,7 @@ export class Player extends Fighter {
         ability: hero.clips.ability.clip,
         attack: hero.clips.attack[0]?.clip ?? "",
         idle: hero.clips.idle,
+        ...(steed === undefined ? {} : { ride: "Sitting_Idle_Loop" }),
       },
       { halfExtent: HALF_HEIGHT + RADIUS },
     );
@@ -100,8 +117,20 @@ export class Player extends Fighter {
     this.maxHealth = hero.health;
     this.#held = dress(this, heroId);
     this.sword = this.figure.getObjectByName("flying-sword");
+    if (this.sword !== undefined) this.stance = new SwordStance(this.figure);
     const { root } = this.character;
     this.#muzzle = root.getObjectByName("muzzle") ?? root.getObjectByName("hand_l");
+    this.#standing = this.figure.position.y;
+    this.#steed = steed;
+    if (steed !== undefined) {
+      this.#seat = steed.object.getObjectByName("seat");
+      steed.object.visible = false;
+      this.mesh.add(steed.object);
+      this.pose("ride", 0);
+      const hips = root.getObjectByName("pelvis");
+      if (hips !== undefined) this.figure.worldToLocal(hips.getWorldPosition(this.#hips));
+      this.pose("idle", 0);
+    }
     this.equippedItem = "";
     this.health = Math.max(0, Math.min(this.maxHealth, health));
     this.mesh.position.copy(spawn);
@@ -124,6 +153,7 @@ export class Player extends Fighter {
     if (this.dead) {
       // Shot down: there is no body left to fall, so the figure comes down by itself.
       this.mesh.position.y = MathUtils.damp(this.mesh.position.y, STAND, 5, dt);
+      this.#ride(dt, 0);
       this.animateStill(dt);
       return;
     }
@@ -146,13 +176,16 @@ export class Player extends Fighter {
     const speed =
       this.#dodgeRemaining > 0
         ? DODGE_SPEED * (this.#dodgeRemaining / ROLL)
-        : this.hero.speed * this.haste * (this.flying ? FLIGHT.haste : 1);
+        : this.hero.speed *
+          this.haste *
+          (this.flying ? FLIGHT.haste : this.riding ? RIDE.haste : 1);
     if (this.#dodgeRemaining > 0)
       this.body.velocity.copy(this.#rollDirection).multiplyScalar(speed);
     else {
       const { velocity } = this.body;
-      velocity.x = MathUtils.damp(velocity.x, move.x * speed, GRIP, dt);
-      velocity.z = MathUtils.damp(velocity.z, -move.y * speed, GRIP, dt);
+      const grip = this.riding ? RIDE.grip : GRIP;
+      velocity.x = MathUtils.damp(velocity.x, move.x * speed, grip, dt);
+      velocity.z = MathUtils.damp(velocity.z, -move.y * speed, grip, dt);
     }
     if (this.hero.flies === true) {
       const lift = this.flying ? (this.stoop ? FLIGHT.low : FLIGHT.high) : 0;
@@ -160,7 +193,16 @@ export class Player extends Fighter {
     }
     this.body.moveAndSlide(dt);
     this.aloft = this.airborne;
-    this.conventions.applyGrounding(this.height, dt);
+    this.#ride(dt, Math.hypot(this.body.velocity.x, this.body.velocity.z));
+    // In the saddle the feet hang; there is no floor to put them on.
+    if (this.astride === 0) this.conventions.applyGrounding(this.height, dt);
+    if (this.stance !== undefined) {
+      const { x, z } = this.body.velocity;
+      const share = Math.min(1, Math.hypot(x, z) / (this.hero.speed * FLIGHT.haste));
+      this.stance.weight = MathUtils.smoothstep(this.height / FLIGHT.low, 0.1, 0.8);
+      this.stance.speed = MathUtils.damp(this.stance.speed, share, 5, dt);
+      this.stance.arms = MathUtils.damp(this.stance.arms, this.busy ? 0 : 1, 12, dt);
+    }
     // Turning follows the stick, not the slide to a stop after it is let go.
     const heading = move.lengthSq() > 0.01 ? Math.atan2(move.x, -move.y) : undefined;
     this.animateRig(dt, heading, this.body.velocity);
@@ -170,6 +212,39 @@ export class Player extends Fighter {
     if (swing.remaining > 0) return;
     this.#swing = undefined;
     swing.land();
+  }
+
+  /** Turn the animal to where it runs, and put the figure's hips where its back is. */
+  #ride(dt: number, speed: number): void {
+    const steed = this.#steed;
+    if (steed === undefined || this.#seat === undefined) return;
+    if (!this.riding && this.astride === 0) return;
+    const { object } = steed;
+    const { rotation, position } = this.figure;
+    if (this.saddle === undefined && this.riding) object.rotation.y = rotation.y;
+    this.astride = MathUtils.damp(this.astride, this.riding ? 1 : 0, 11, dt);
+    if (!this.riding && this.astride < 0.02) this.astride = 0;
+    const { x, z } = this.body.velocity;
+    const goal = speed > 0.5 ? Math.atan2(x, z) : rotation.y;
+    const turn = object.rotation.y;
+    object.rotation.y = MathUtils.damp(turn, turn + wrap(goal - turn), RIDE.turn, dt);
+    this.saddle = this.riding ? object.rotation.y : undefined;
+    object.visible = this.riding;
+    steed.step(dt, speed, false, false, this.riding);
+    // The saddle goes under the hips, not the hips over the saddle: the capsule stays where it is.
+    const back = this.#hips.z - this.#seat.position.z;
+    object.position.set(
+      Math.sin(object.rotation.y) * back,
+      -STAND,
+      Math.cos(object.rotation.y) * back,
+    );
+    const seat = this.#seat.getWorldPosition(this.#seatAt).y - this.mesh.position.y;
+    position.y = MathUtils.lerp(this.#standing, seat - this.#hips.y, this.astride);
+  }
+
+  /** How far the saddle lifts the figure. */
+  get lift(): number {
+    return this.figure.position.y - this.#standing;
   }
 
   /** Metres between the soles and the ground. */
@@ -227,6 +302,9 @@ export class Player extends Fighter {
 
   dodge(): boolean {
     if (this.busy || this.airborne || this.#dodgeCooldown > 0) return false;
+    // Out of the saddle and into the roll.
+    this.riding = false;
+    this.saddle = undefined;
     this.#dodgeCooldown = DODGE_COOLDOWN;
     this.#dodgeRemaining = ROLL;
     this.#rollDirectionChosen = false;
@@ -244,6 +322,8 @@ export class Player extends Fighter {
     }
     this.dead = true;
     this.flying = false;
+    this.riding = false;
+    this.saddle = undefined;
     // The body stops blocking the room, but the figure stays where it fell: the death clip is
     // the only feedback the run ending gets, and a body that blinks out hides it.
     this.#disposeBody();
@@ -293,6 +373,9 @@ export class Player extends Fighter {
       flying: this.flying,
       health: this.health,
       height: this.height,
+      offBlade: this.stance?.offBlade ?? 0,
+      lift: this.lift,
+      riding: this.riding,
       normaliseFactor: this.conventions.normaliseFactor,
       position: this.mesh.position.toArray(),
       skeletonBones: this.conventions.boneNames,

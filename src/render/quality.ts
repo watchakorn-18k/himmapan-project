@@ -58,24 +58,19 @@ export const neutralLook: IWorldEnvironmentOptions = {
   bloomRadius: 0.5,
   bloomStrength: 0.7,
   bloomThreshold: 0.2,
-  // The kit's contact occlusion: whole-frame, a 0.35 m reach, 16 directions (8 on medium).
-  gtaoDistanceExponent: 1,
-  gtaoDistanceFalloff: 1,
-  gtaoIndirectOnly: false,
-  gtaoRadius: 0.35,
-  // Traced at half resolution: at full resolution it took about a third of a Retina frame (M4 Pro,
-  // 3024x1720, display uncapped: 48-51 fps, and 71-83 fps at half) and the two looks match.
-  gtaoResolutionScale: 0.5,
-  gtaoSamples: 16,
+  // No contact occlusion: of every stage switched off on its own (M4 Pro, 3024x1720, uncapped) only
+  // this one gave time back, 0.8 to 1.3 ms of a 6.7 ms frame, and fewer samples gave back almost none.
+  // `createFootShadow` grounds the figures; side by side the two frames are hard to tell apart.
+  gtaoEnabled: false,
   // 4x MSAA under the chain on every tier.
   samples: 4,
 };
 
-/** The 7b546d6 per-tier values: half the occlusion directions on medium, none of it on a phone. */
+/** The 7b546d6 per-tier values. */
 const neutralTiers: Readonly<Record<string, IWorldEnvironmentOptions>> = {
   high: {},
-  medium: { gtaoSamples: 8 },
-  low: { gtaoEnabled: false, gtaoRadius: 0.25, motionBlurEnabled: false, temporalAA: false },
+  medium: {},
+  low: { motionBlurEnabled: false, temporalAA: false },
 };
 
 /**

@@ -111,19 +111,19 @@ const WILDS: readonly (readonly [
   number,
 ])[] = [
   ["kapok", 0.35, [0.5, 0.8], [3, 12], 16],
-  ["jacaranda", 0.8, [0.5, 0.75], [2, 11], 10],
+  ["jacaranda", 0.7, [0.5, 0.75], [2, 11], 10],
   ["bamboo", 0.12, [0.5, 0.7], [2, 9], 10],
   ["banana", 1.8, [0.55, 0.9], [1.2, 9], 5],
-  ["treefernling", 11, [1, 2.1], [1, 8], 2.6],
-  ["treefernling", 14, [0.7, 1.2], [0.5, 5], 1],
-  ["elephantear", 13, [0.8, 1.6], [0.9, 7], 2],
-  ["elephantear", 14, [0.6, 1], [0.4, 5], 1],
+  ["treefernling", 9, [1, 2.1], [1, 8], 2.6],
+  ["treefernling", 10, [0.7, 1.2], [0.5, 5], 1],
+  ["elephantear", 11, [0.8, 1.6], [0.9, 7], 2],
+  ["elephantear", 12, [0.6, 1], [0.4, 5], 1],
   ["log", 0.5, [0.8, 1], [1, 5], 1],
-  ["lushgrass", 34, [0.8, 1.6], [0.3, 5], 0.8],
+  ["lushgrass", 23, [0.8, 1.6], [0.3, 5], 0.8],
 ];
 /** Out on the floor: a tuft here and there, low enough to walk over. */
 const UNDERFOOT = [
-  ["lushgrass", 16, 0.5, 1.1],
+  ["lushgrass", 13, 0.5, 1.1],
   ["bromeliad", 1.4, 0.5, 0.9],
   ["elephantear", 1.6, 0.3, 0.5],
   ["rock", 2.2, 0.12, 0.3],
@@ -330,7 +330,7 @@ export function createForest(
     const [x, z] = [cx + Math.sin(VIEW_TURN) * away, cz - Math.cos(VIEW_TURN) * away];
     if (map.depth(x, z) < 2 || hides(x, z, 6)) continue;
     const size = 0.9 + random() * 0.4;
-    const geometry = new LatheGeometry(profile, 20)
+    const geometry = new LatheGeometry(profile, 14)
       .scale(size, size, size)
       .translate(x, riseAt(map, x, z) - 0.3, z);
     const mesh = new Mesh(worldGridUVs(geometry), structureMaterial);

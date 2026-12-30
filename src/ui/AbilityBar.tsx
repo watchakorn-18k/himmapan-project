@@ -13,6 +13,7 @@ import musketeerSkill from "./art/musketeer-skill.webp";
 import shamanAttack from "./art/shaman-attack.webp";
 import shamanSkill from "./art/shaman-skill.webp";
 import swordsmanAttack from "./art/swordsman-attack.webp";
+import swordsmanRide from "./art/swordsman-ride.webp";
 import swordsmanSkill from "./art/swordsman-skill.webp";
 import { Key, u } from "./kit.js";
 import { Orb } from "./Orb.js";
@@ -140,6 +141,7 @@ export function AbilityBar() {
   const spell = useNumber("spellCooldown");
   const boosted = useNumber("modifierActive") === 1;
   const flying = useNumber("flying") === 1;
+  const riding = useNumber("riding") === 1;
   const gathered = useNumber("blades");
   const level = useNumber("level");
   const xp = useNumber("xp");
@@ -194,6 +196,16 @@ export function AbilityBar() {
             hint="V"
             label={flying ? "ลงสู่พื้น" : "ขี่กระบี่เหินฟ้า ใช้มนตราต่อเนื่อง"}
             poor={!flying && mana < 10}
+            size={56}
+          />
+        )}
+        {hero.rides === true && (
+          <Skill
+            act="fly"
+            art={swordsmanRide}
+            glow={riding}
+            hint="V"
+            label={riding ? "ลงจากหลังควาย" : "เรียกควายมาขี่ วิ่งเร็วขึ้น"}
             size={56}
           />
         )}

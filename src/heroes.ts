@@ -31,6 +31,8 @@ export interface IHero {
   readonly swing: number;
   /** This class can leave the ground. */
   readonly flies?: true;
+  /** This class calls a buffalo and rides it. */
+  readonly rides?: true;
   /** The right button calls one shot at a time; the lot leaves together when there are this many. */
   readonly gathers?: number;
   /** Omitted for a melee class. */
@@ -46,7 +48,7 @@ export interface IHero {
 export const HEROES: Readonly<Record<HeroId, IHero>> = {
   swordsman: {
     label: "นักดาบ",
-    blurb: "ดาบคู่สายอยุธยา ประชิดตัว ฟันกวาดเป็นวง",
+    blurb: "ดาบคู่สายอยุธยา ประชิดตัว ฟันกวาดเป็นวง กด V เรียกควายมาขี่",
     weapon: "ดาบคู่",
     skill: "เพลงดาบเดือด",
     skillBlurb: "ฟันรอบทิศและเพิ่มพลังโจมตี",
@@ -55,6 +57,7 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
     speed: 4.8,
     damage: 12,
     swing: 0.8,
+    rides: true,
     clips: {
       ability: { clip: "Sword_Regular_C", contact: 0.08, sweep: 1 },
       attack: [

@@ -427,6 +427,30 @@
         "entity": "player",
         "minCount": 3
       }
+    ],
+    "components": [
+      {
+        "entity": "player",
+        "component": "offBlade",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "gte": 0.12
+          },
+          {
+            "label": "aloft",
+            "lte": 0.08
+          },
+          {
+            "label": "called-3",
+            "lte": 0.08
+          },
+          {
+            "label": "crossed",
+            "lte": 0.08
+          }
+        ]
+      }
     ]
   }
 }
