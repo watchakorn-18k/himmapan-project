@@ -1,0 +1,23 @@
+# ThreeNative local authoring state and dependency secrets
+.dream-loop/
+.threenative/discovery-gate.json
+node_modules/
+.env
+.env.*
+!.env.example
+public/assets.manifest.json
+public/bake.receipt.json
+public/*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].*
+
+# Build output and local tool state
+.DS_Store
+._*
+dist/
+dist.build-report.json
+artifacts/
+.vite/
+.playwright-mcp/
+.threenative/*.log
+# Cooked from assets/ by dev and build
+public/**/*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].*
+public/shared/

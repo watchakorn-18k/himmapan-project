@@ -1,0 +1,84 @@
+import { useUiIntent, useUiState } from "@threenative/ui";
+import { HEROES, HERO_IDS } from "../heroes.js";
+import type { GameState } from "../state.js";
+import { u } from "./kit.js";
+
+const BARS = [
+  { key: "health", label: "ชีวิต", most: 100, tone: "bg-[#e5323a]" },
+  { key: "mana", label: "มนตรา", most: 140, tone: "bg-[#3f8cff]" },
+  { key: "damage", label: "โจมตี", most: 34, tone: "bg-amber" },
+] as const;
+
+/** The class screen: the figures stand in the scene right above these columns. */
+export function HeroSelect() {
+  const heroClass = useUiState<GameState, string | undefined>((state) => state.heroClass);
+  const send = useUiIntent();
+  if (heroClass !== "") return null;
+  return (
+    <section
+      id="hero-select"
+      className="pointer-events-none absolute inset-0"
+      style={{ fontSize: u(20) }}
+    >
+      <header
+        className="absolute inset-x-0 top-0 text-center text-shadow-hud"
+        style={{ paddingTop: u(40) }}
+      >
+        <h1 className="font-semibold leading-none" style={{ fontSize: u(92) }}>
+          หิมพานต์
+        </h1>
+        <p className="text-amber" style={{ fontSize: u(24), marginTop: u(14) }}>
+          เลือกผู้กล้าของเจ้า
+        </p>
+      </header>
+      <div
+        className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#04060a] via-[#04060a]/85 to-transparent"
+        style={{ padding: `${u(120)} ${u(150)} ${u(44)}` }}
+      >
+        <div className="grid grid-cols-5" style={{ gap: u(18) }}>
+          {HERO_IDS.map((id, index) => {
+            const hero = HEROES[id];
+            return (
+              <button
+                className="hero-card pointer-events-auto flex cursor-pointer flex-col items-stretch text-left text-balance text-text outline-none"
+                data-tn-interactive
+                key={id}
+                onClick={() => send("hero", id)}
+                style={{ padding: `${u(20)} ${u(22)}` }}
+                type="button"
+              >
+                <span className="flex items-baseline justify-between">
+                  <b className="font-semibold leading-tight" style={{ fontSize: u(36) }}>
+                    {hero.label}
+                  </b>
+                  <kbd className="text-text/45">{index + 1}</kbd>
+                </span>
+                <span className="mt-1 block text-text/75">{hero.blurb}</span>
+                <span className="mt-2 block text-amber">
+                  {hero.skill} <span className="text-text/60">{hero.skillBlurb}</span>
+                </span>
+                <span
+                  className="mt-auto pt-3 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 text-text/65"
+                  style={{ fontSize: u(17) }}
+                >
+                  {BARS.map((bar) => (
+                    <span className="contents" key={bar.key}>
+                      <span>{bar.label}</span>
+                      <span className="bg-white/12" style={{ height: u(4) }}>
+                        <i
+                          className={`block h-full ${bar.tone}`}
+                          style={{ width: `${(hero[bar.key] / bar.most) * 100}%` }}
+                        />
+                      </span>
+                      <span className="text-right tabular-nums">{hero[bar.key]}</span>
+                    </span>
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

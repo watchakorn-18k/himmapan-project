@@ -1,0 +1,30 @@
+{
+  "createThreenative": "0.2.48",
+  "kit": "action-rpg",
+  "files": {
+    ".agents/skills/file-engine-bug/SKILL.md": "2e23e2914b6818d821501678cc54709ea5781c5a34a8bcf7837ad331cdc59da2",
+    ".agents/skills/ponytail/SKILL.md": "9a6cce759773bec180e8764086586f87f961b8498599047dc3a3917ce0e57b36",
+    ".agents/skills/prd-creator/SKILL.md": "f62d1dc6e8301ae2e0af8f1202cc468d423b3291050e3cfc85cbbccbeb507926",
+    ".agents/skills/threenative-assets/SKILL.md": "72504bd2a0507e2eeb9f0446e7325291649368307c71d2e2cbec26922c406d74",
+    ".agents/skills/threenative-builder/SKILL.md": "12c1d518e50196f24e516656dba27599757e9a144672d84adfdc95df986f258b",
+    ".agents/skills/threenative-capabilities/SKILL.md": "6a3068a675d1faad0002798af07111e66f18777ab0a907bed48254c3dbb79510",
+    ".agents/skills/threenative-context/SKILL.md": "d04820809ddec55ef7a6211f8ccd900f3a430c49e28012bf6ac73d0f71ed2b3c",
+    ".agents/skills/threenative-performance/SKILL.md": "90c42248384cb2d5df631f47b9458e64dd586eb63fcfa2c3ad0548aa7f16f7d3",
+    ".agents/skills/threenative-playtest/SKILL.md": "82d7d2abb9781c5f58852650633625ba7bddeb65b38e05c04faf086f2c8ae815",
+    ".agents/skills/threenative-ui/SKILL.md": "4ac262bfd31802f0b0bd764eab883861eb6d808512bde6c6dabda5c24675b62e",
+    ".agents/skills/threenative-verifier/SKILL.md": "882042ac6179d7d6e4b2c6be24846b744533aeb22e9d60e049e9eeefde56b502",
+    ".agents/skills/threenative-visuals/SKILL.md": "8bd62da9f1ad1243f159bb19f7b032428cdd43c41d2d26bdb87f0861ec081886",
+    ".claude/agents/threenative-builder.md": "81a2c4256e016eb36c2a84dc843672b0aac0195b16a25f0418e40eab5d28a20c",
+    ".claude/agents/threenative-verifier.md": "e5216b489810ec69cefddaa446861b3ae8996147ed83c8c25801970913a9b20f",
+    ".claude/hooks/discovery-gate.mjs": "07a9df39d407eecf008c4966ad8c018f29c99cdafc928be69908700d236ccb1d",
+    ".claude/hooks/ponytail-context.mjs": "399574532bc8eb08cd13038f01825bbcac8c72874615b6a923626f751c6307e5",
+    ".claude/settings.json": "8f36d2724487d6836525e0be6601fa35e11ed54bd955f6eedbf58222620a7570",
+    ".codex/hooks.json": "5600e6f78e208754011f03edf71d9d289fa938af4bb6b36e75e052a0ba059f0d",
+    ".threenative/agents/builder.md": "d7dc5a5d24290fbb1bd2a983a4ed903889a13fb6a189d828e6bec01b1f033e8b",
+    ".threenative/agents/verifier.md": "180b8f6907c4f3eef8dd0b8a9a42dde29591072cc3ebed27e6687eb99ee757b5",
+    "AGENTS.md": "bb5a046454669343a001dc43be8fea7cdc6220f119a0f5840458570d0ed66cb8",
+    "CLAUDE.md": "7a289364f4d51b32af8512079b37caf405b0f1251202f5081da61306d61e1b44",
+    "scripts/reference.mjs": "075a6c651c0cdc582062944244f8752497438b331329e5c759f51d9d6e7f01bf",
+    "scripts/visual-loop.mjs": "f1f1ee1f7caffc9b1990fa0a4e0ee5d32771ca38034ff7e9677c92e678dc2ac7"
+  }
+}

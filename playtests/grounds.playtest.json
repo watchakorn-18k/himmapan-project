@@ -1,0 +1,483 @@
+{
+  "name": "action-rpg-grounds",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "on-2",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-2",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-2",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-3",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-3",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-3",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-4",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-4",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-4",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-5",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-5",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-5",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-6",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-6",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-6",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-7",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-7",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-7",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-8",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-8",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-8",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-9",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-9",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-9",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-10",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-10",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-10",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "on-11",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ready-11",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "ground-11",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "past-the-last",
+      "press": "KeyN",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "still-last",
+      "waitTicks": 10,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true,
+      "noRuntimeDiagnostics": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "stage",
+        "atSteps": [
+          {
+            "label": "ground-2",
+            "equals": 2
+          },
+          {
+            "label": "ground-3",
+            "equals": 3
+          },
+          {
+            "label": "ground-4",
+            "equals": 4
+          },
+          {
+            "label": "ground-5",
+            "equals": 5
+          },
+          {
+            "label": "ground-6",
+            "equals": 6
+          },
+          {
+            "label": "ground-7",
+            "equals": 7
+          },
+          {
+            "label": "ground-8",
+            "equals": 8
+          },
+          {
+            "label": "ground-9",
+            "equals": 9
+          },
+          {
+            "label": "ground-10",
+            "equals": 10
+          },
+          {
+            "label": "ground-11",
+            "equals": 11
+          },
+          {
+            "label": "still-last",
+            "equals": 11
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "runs",
+        "atSteps": [
+          {
+            "label": "ground-11",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "area",
+        "atSteps": [
+          {
+            "label": "ground-11",
+            "equals": "forest"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "room",
+        "atSteps": [
+          {
+            "label": "ground-2",
+            "equals": 1
+          },
+          {
+            "label": "ground-3",
+            "equals": 1
+          },
+          {
+            "label": "ground-4",
+            "equals": 1
+          },
+          {
+            "label": "ground-5",
+            "equals": 1
+          },
+          {
+            "label": "ground-6",
+            "equals": 1
+          },
+          {
+            "label": "ground-7",
+            "equals": 1
+          },
+          {
+            "label": "ground-8",
+            "equals": 1
+          },
+          {
+            "label": "ground-9",
+            "equals": 1
+          },
+          {
+            "label": "ground-10",
+            "equals": 1
+          },
+          {
+            "label": "ground-11",
+            "equals": 1
+          }
+        ]
+      }
+    ],
+    "visibility": [
+      {
+        "entity": "player",
+        "minProjectedPixels": 20,
+        "allowTrivial": "The hero stands in view at the way in of every ground; the stage rows prove each ground was built."
+      }
+    ],
+    "components": [
+      {
+        "component": "kind",
+        "entity": "boss",
+        "atSteps": [
+          {
+            "label": "ground-2",
+            "equals": "ยักษ์ราตรี"
+          },
+          {
+            "label": "ground-3",
+            "equals": "พญานาค"
+          },
+          {
+            "label": "ground-4",
+            "equals": "ยักษ์เพลิง"
+          },
+          {
+            "label": "ground-5",
+            "equals": "ยักษ์บุปผา"
+          },
+          {
+            "label": "ground-6",
+            "equals": "ยักษ์ศิลา"
+          },
+          {
+            "label": "ground-7",
+            "equals": "พญาคางคก"
+          },
+          {
+            "label": "ground-8",
+            "equals": "พญาเสือสมิง"
+          },
+          {
+            "label": "ground-9",
+            "equals": "แม่แมงมุม"
+          },
+          {
+            "label": "ground-10",
+            "equals": "พญาปู"
+          },
+          {
+            "label": "ground-11",
+            "equals": "ยักษ์น้ำแข็ง"
+          }
+        ]
+      }
+    ]
+  }
+}

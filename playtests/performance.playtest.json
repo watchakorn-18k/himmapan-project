@@ -1,0 +1,95 @@
+{
+  "acceptanceId": "prd-194-performance-action-rpg",
+  "artifacts": {
+    "screenshots": "after"
+  },
+  "assert": {
+    "performance": {
+      "maxDrawCalls": 170,
+      "maxTriangles": 380000,
+      "minFps": 30
+    },
+    "renderChain": {
+      "tier": "high",
+      "perAdapter": {
+        "integrated": {
+          "tier": "medium"
+        },
+        "mobile-high": {
+          "tier": "medium"
+        },
+        "mobile-low": {
+          "tier": "low"
+        },
+        "mobile-mid": {
+          "tier": "low"
+        },
+        "software": {
+          "tier": "low"
+        }
+      }
+    }
+  },
+  "clock": "wall-clock",
+  "name": "production-performance",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "waitTicks": 600,
+      "release": true
+    }
+  ],
+  "subject": "player",
+  "target": "web",
+  "viewport": {
+    "height": 1080,
+    "width": 1920
+  },
+  "warmupFrames": 60
+}

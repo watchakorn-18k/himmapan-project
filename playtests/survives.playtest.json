@@ -1,0 +1,129 @@
+{
+  "name": "survives",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "move",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "settle",
+      "waitTicks": 10,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "noRuntimeDiagnostics": true,
+      "runtimeReady": true
+    },
+    "components": [
+      {
+        "allowTrivial": "An idle fighter's toes rest on the floor from its first frame; a figure measured in the wrong pose or size floats or sinks out of this band.",
+        "component": "toeHeight",
+        "entity": "enemy.room-two",
+        "gte": 0,
+        "lte": 0.05
+      },
+      {
+        "allowTrivial": "An idle fighter's toes rest on the floor from its first frame; a figure measured in the wrong pose or size floats or sinks out of this band.",
+        "component": "toeHeight",
+        "entity": "boss",
+        "gte": 0,
+        "lte": 0.05
+      },
+      {
+        "allowTrivial": "GroundSnap settles the player before this movement observation; the finite near-zero clearance is the generated call-site proof.",
+        "component": "groundClearance",
+        "entity": "player",
+        "lte": 0.01
+      },
+      {
+        "allowTrivial": "The combat mannequin is authored 1.57 m to its Head joint, so normalising that joint to 1.545 m scales it just under one; either side of one proves normaliseToMetres ran in generated source.",
+        "component": "normaliseFactor",
+        "entity": "player",
+        "lte": 0.99
+      },
+      {
+        "allowTrivial": "Weapon attachment is construction-time; the resolved hand_r parent proves attachToBone ran in the generated player.",
+        "component": "weaponBone",
+        "entity": "player",
+        "equals": "hand_r"
+      }
+    ],
+    "movement": {
+      "entity": "player",
+      "minDistance": 0.5
+    },
+    "visibility": [
+      {
+        "entity": "touch-controls",
+        "present": false,
+        "allowTrivial": "Desktop keyboard lanes intentionally omit touch controls while movement proves the scene is active."
+      }
+    ],
+    "visual": [
+      {
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "minNonblankPixelRatio": 0.01
+        }
+      }
+    ]
+  }
+}

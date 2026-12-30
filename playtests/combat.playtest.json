@@ -1,0 +1,265 @@
+{
+  "name": "action-rpg-combat-and-line-of-sight",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "line-of-sight",
+      "waitTicks": 8,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "attack",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "swing-landed",
+      "waitTicks": 30,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "surge",
+      "press": "KeyE",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "surge-active",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "surge-expired",
+      "waitTicks": 65,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "dodge",
+      "press": "ShiftLeft",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "rolling",
+      "waitTicks": 3,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "lineOfSightBlocked",
+        "atSteps": [
+          {
+            "label": "line-of-sight",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "wallEnemyAggro",
+        "atSteps": [
+          {
+            "label": "line-of-sight",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "visibleEnemyAggro",
+        "atSteps": [
+          {
+            "label": "line-of-sight",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "damage",
+        "atSteps": [
+          {
+            "label": "surge-active",
+            "equals": 18
+          },
+          {
+            "label": "surge-expired",
+            "equals": 12
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "modifierActive",
+        "atSteps": [
+          {
+            "label": "surge-active",
+            "equals": 1
+          },
+          {
+            "label": "surge-expired",
+            "equals": 0
+          }
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "attack",
+        "entity": "player",
+        "minCount": 1
+      },
+      {
+        "name": "ability",
+        "entity": "player",
+        "minCount": 1
+      },
+      {
+        "name": "vfx-attack",
+        "entity": "player",
+        "minCount": 2
+      },
+      {
+        "name": "vfx-hit",
+        "entity": "player",
+        "minCount": 1
+      },
+      {
+        "name": "vfx-surge",
+        "entity": "player",
+        "minCount": 1,
+        "atStep": "surge"
+      },
+      {
+        "name": "ability-expired",
+        "entity": "player",
+        "minCount": 1,
+        "atStep": "surge-expired"
+      },
+      {
+        "name": "dodged",
+        "entity": "player",
+        "minCount": 1,
+        "atStep": "dodge"
+      }
+    ],
+    "components": [
+      {
+        "entity": "player",
+        "component": "action",
+        "atSteps": [
+          {
+            "label": "attack",
+            "equals": "attack"
+          },
+          {
+            "label": "surge-active",
+            "equals": "ability"
+          },
+          {
+            "label": "rolling",
+            "equals": "dodge"
+          }
+        ]
+      },
+      {
+        "entity": "player",
+        "component": "health",
+        "atSteps": [
+          {
+            "label": "surge-expired",
+            "equals": 95
+          }
+        ]
+      }
+    ],
+    "visibility": [
+      {
+        "allowTrivial": "The action RPG scene begins with the player visible and in frame; this held visibility row accompanies the combat assertions.",
+        "entity": "player",
+        "minProjectedPixels": 20
+      },
+      {
+        "allowTrivial": "The action RPG scene begins with the visible enemy in frame; this held visibility row accompanies the combat assertions.",
+        "entity": "enemy.visible",
+        "minProjectedPixels": 1
+      }
+    ],
+    "visual": [
+      {
+        "frameDiff": {
+          "minChangedPixelRatio": 0.0001
+        }
+      },
+      {
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "minNonblankPixelRatio": 0.0001
+        }
+      }
+    ]
+  }
+}

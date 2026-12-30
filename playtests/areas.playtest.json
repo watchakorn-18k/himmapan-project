@@ -1,0 +1,530 @@
+{
+  "name": "action-rpg-areas",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "walk-1",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 36,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-2",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "camp-north",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 69,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "camp-east",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 44,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "camp-gate",
+      "press": [
+        "KeyW"
+      ],
+      "holdTicks": 30,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-camp-gate",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "leave-by-gate",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "first-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "first-ground",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-4",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 119,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-5",
+      "press": [
+        "KeyW"
+      ],
+      "holdTicks": 44,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-6",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 194,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-7",
+      "press": [
+        "KeyD"
+      ],
+      "holdTicks": 168,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-court",
+      "waitTicks": 8,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-8",
+      "press": [
+        "KeyD"
+      ],
+      "holdTicks": 35,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-9",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 881,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-temple",
+      "waitTicks": 8,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-10",
+      "press": [
+        "KeyA",
+        "KeyS"
+      ],
+      "holdTicks": 63,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-11",
+      "press": [
+        "KeyA"
+      ],
+      "holdTicks": 88,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-12",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 206,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-way-on",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "onward",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "second-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "second-ground",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-13",
+      "press": [
+        "KeyA",
+        "KeyS"
+      ],
+      "holdTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fell-first",
+      "press": "KeyT",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fell-second",
+      "press": "KeyF",
+      "holdTicks": 420,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-way-back",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "turn-back",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "again-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "first-again",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-14",
+      "press": [
+        "KeyS",
+        "KeyD"
+      ],
+      "holdTicks": 238,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk-15",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 125,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "drink",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fell-chasers",
+      "press": "KeyF",
+      "holdTicks": 420,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-temple-again",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "ask",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "asked",
+      "waitTicks": 6,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "press-court",
+      "pointerPosition": {
+        "x": 0.177,
+        "y": 0.245,
+        "buttons": 1
+      },
+      "holdTicks": 3,
+      "release": false
+    },
+    {
+      "kind": "input",
+      "label": "warped",
+      "pointerPosition": {
+        "x": 0.177,
+        "y": 0.245,
+        "buttons": 0
+      },
+      "holdTicks": 15,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "near",
+        "atSteps": [
+          {
+            "label": "at-camp-gate",
+            "equals": "gate"
+          },
+          {
+            "label": "at-court",
+            "equals": "checkpoint"
+          },
+          {
+            "label": "at-way-on",
+            "equals": "onward"
+          },
+          {
+            "label": "at-way-back",
+            "equals": "back"
+          },
+          {
+            "label": "at-temple-again",
+            "equals": "checkpoint"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "area",
+        "atSteps": [
+          {
+            "label": "at-camp-gate",
+            "equals": "camp"
+          },
+          {
+            "label": "first-ground",
+            "equals": "forest"
+          },
+          {
+            "label": "second-ground",
+            "equals": "forest"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "stage",
+        "atSteps": [
+          {
+            "label": "first-ground",
+            "equals": 1
+          },
+          {
+            "label": "second-ground",
+            "equals": 2
+          },
+          {
+            "label": "first-again",
+            "equals": 1
+          },
+          {
+            "label": "warped",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "runs",
+        "atSteps": [
+          {
+            "label": "first-ground",
+            "equals": 1
+          },
+          {
+            "label": "second-ground",
+            "equals": 1
+          },
+          {
+            "label": "first-again",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "lit",
+        "atSteps": [
+          {
+            "label": "at-temple",
+            "equals": [
+              1,
+              2
+            ]
+          },
+          {
+            "label": "second-ground",
+            "equals": []
+          },
+          {
+            "label": "first-again",
+            "equals": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "panel",
+        "atSteps": [
+          {
+            "label": "asked",
+            "equals": "checkpoint"
+          },
+          {
+            "label": "warped",
+            "equals": ""
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerX",
+        "atSteps": [
+          {
+            "label": "warped",
+            "equals": 29.583
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "checkpoint",
+        "atSteps": [
+          {
+            "label": "at-temple-again",
+            "equals": 2
+          },
+          {
+            "label": "warped",
+            "equals": 1
+          }
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "warp",
+        "entity": "player",
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  }
+}

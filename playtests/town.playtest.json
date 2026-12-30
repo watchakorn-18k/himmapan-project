@@ -1,0 +1,296 @@
+{
+  "name": "action-rpg-town",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "settled",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "to-smith",
+      "press": [
+        "KeyA",
+        "KeyS"
+      ],
+      "holdTicks": 28,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-smith",
+      "waitTicks": 20,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "talk",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "talking",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "press-sell",
+      "pointerPosition": {
+        "x": 0.292,
+        "y": 0.5,
+        "buttons": 1
+      },
+      "holdTicks": 3,
+      "release": false
+    },
+    {
+      "kind": "input",
+      "label": "sold",
+      "pointerPosition": {
+        "x": 0.292,
+        "y": 0.5,
+        "buttons": 0
+      },
+      "holdTicks": 12,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "hurt",
+      "press": "KeyH",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "was-hurt",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "to-well",
+      "press": [
+        "KeyW",
+        "KeyD"
+      ],
+      "holdTicks": 105,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "at-well",
+      "waitTicks": 25,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "drink",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "healed",
+      "waitTicks": 6,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "leave",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "arrived",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "in-forest",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "home",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "back",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "in-camp",
+      "waitTicks": 10,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "signals": [
+      {
+        "name": "attack",
+        "entity": "player",
+        "maxCount": 0
+      }
+    ],
+    "resources": [
+      {
+        "id": "state",
+        "path": "area",
+        "atSteps": [
+          {
+            "label": "settled",
+            "equals": "camp"
+          },
+          {
+            "label": "in-forest",
+            "equals": "forest"
+          },
+          {
+            "label": "in-camp",
+            "equals": "camp"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "near",
+        "atSteps": [
+          {
+            "label": "at-smith",
+            "equals": "smith"
+          },
+          {
+            "label": "at-well",
+            "equals": "well"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "panel",
+        "atSteps": [
+          {
+            "label": "at-smith",
+            "equals": ""
+          },
+          {
+            "label": "talking",
+            "equals": "smith"
+          },
+          {
+            "label": "at-well",
+            "equals": ""
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "cowries",
+        "atSteps": [
+          {
+            "label": "settled",
+            "equals": 40
+          },
+          {
+            "label": "sold",
+            "equals": 60
+          },
+          {
+            "label": "in-camp",
+            "equals": 60
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "health",
+        "atSteps": [
+          {
+            "label": "healed",
+            "equals": 100
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "room",
+        "atSteps": [
+          {
+            "label": "settled",
+            "equals": 0
+          },
+          {
+            "label": "in-forest",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "enemiesDefeated",
+        "atSteps": [
+          {
+            "label": "in-forest",
+            "equals": 0
+          }
+        ]
+      }
+    ]
+  }
+}

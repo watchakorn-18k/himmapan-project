@@ -1,0 +1,394 @@
+{
+  "name": "himmapan-immortal-rides-the-sword",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose",
+      "press": "Digit5",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "take-off",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "aloft",
+      "waitTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-1",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "called-1",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-2",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "called-2",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-3",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "called-3",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-4",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "called-4",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-5",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "called-5",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "call-6",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "shot-landed",
+      "waitTicks": 80,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "skill",
+      "press": "KeyE",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "skill-landed",
+      "waitTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "drink-spirit",
+      "press": "Digit2",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "cross",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 35,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "over-the-ruin",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "onward",
+      "press": [
+        "KeyW",
+        "KeyA"
+      ],
+      "holdTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "crossed",
+      "waitTicks": 5,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "land",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "landed",
+      "waitTicks": 300,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "up-again",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "up",
+      "waitTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "spirit-spent",
+      "waitTicks": 900,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "flying",
+        "equals": 0
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "set-down",
+      "waitTicks": 90,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "heroClass",
+        "equals": "immortal",
+        "changed": true
+      },
+      {
+        "id": "state",
+        "path": "flying",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "equals": 0
+          },
+          {
+            "label": "aloft",
+            "equals": 1
+          },
+          {
+            "label": "landed",
+            "equals": 0
+          },
+          {
+            "label": "up",
+            "equals": 1
+          },
+          {
+            "label": "spirit-spent",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerY",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "lte": 0.8
+          },
+          {
+            "label": "aloft",
+            "gte": 2.8
+          },
+          {
+            "label": "crossed",
+            "gte": 2.8
+          },
+          {
+            "label": "landed",
+            "lte": 0.85
+          },
+          {
+            "label": "up",
+            "gte": 2.8
+          },
+          {
+            "label": "set-down",
+            "lte": 0.85
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerZ",
+        "atSteps": [
+          {
+            "label": "crossed",
+            "lte": -2.2
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "damageHits",
+        "atSteps": [
+          {
+            "label": "aloft",
+            "equals": 0
+          },
+          {
+            "label": "called-5",
+            "equals": 0
+          },
+          {
+            "label": "shot-landed",
+            "gte": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "abilityUses",
+        "atSteps": [
+          {
+            "label": "skill-landed",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "health",
+        "atSteps": [
+          {
+            "label": "crossed",
+            "equals": 75
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "mana",
+        "atSteps": [
+          {
+            "label": "aloft",
+            "lte": 105
+          },
+          {
+            "label": "spirit-spent",
+            "lte": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "blades",
+        "atSteps": [
+          {
+            "label": "aloft",
+            "equals": 0
+          },
+          {
+            "label": "called-1",
+            "equals": 1
+          },
+          {
+            "label": "called-3",
+            "equals": 3
+          },
+          {
+            "label": "called-5",
+            "equals": 5
+          },
+          {
+            "label": "shot-landed",
+            "equals": 0
+          }
+        ]
+      }
+    ]
+  }
+}

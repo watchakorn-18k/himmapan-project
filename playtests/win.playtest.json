@@ -1,0 +1,230 @@
+{
+  "name": "action-rpg-boss-win",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "arm",
+      "press": "KeyQ",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "way-in",
+      "press": [
+        "KeyW",
+        "KeyD",
+        "KeyF"
+      ],
+      "holdTicks": 119,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "round-the-bank",
+      "press": [
+        "KeyW",
+        "KeyF"
+      ],
+      "holdTicks": 44,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "valley",
+      "press": [
+        "KeyW",
+        "KeyD",
+        "KeyF"
+      ],
+      "holdTicks": 262,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "court",
+      "press": [
+        "KeyD",
+        "KeyF"
+      ],
+      "holdTicks": 204,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "temple",
+      "press": [
+        "KeyW",
+        "KeyD",
+        "KeyF"
+      ],
+      "holdTicks": 1010,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "surge",
+      "press": "KeyE",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fight-1",
+      "press": "KeyF",
+      "holdTicks": 150,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "drink-1",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fight-2",
+      "press": "KeyF",
+      "holdTicks": 150,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "drink-2",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "fight-3",
+      "press": "KeyF",
+      "holdTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "win-settled",
+      "press": "KeyF",
+      "holdTicks": 330,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "gameWon",
+        "equals": 1,
+        "changed": true
+      },
+      {
+        "id": "state",
+        "path": "phase",
+        "equals": "won",
+        "changed": true
+      },
+      {
+        "id": "state",
+        "path": "enemiesDefeated",
+        "gte": 1,
+        "changed": true
+      },
+      {
+        "id": "state",
+        "path": "room",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "equals": 1
+          },
+          {
+            "label": "win-settled",
+            "equals": 3
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "lit",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "equals": []
+          }
+        ],
+        "changed": true
+      }
+    ],
+    "signals": [
+      {
+        "name": "defeated",
+        "entity": "boss",
+        "minCount": 1,
+        "atStep": "win-settled"
+      },
+      {
+        "name": "boss-slam",
+        "entity": "player",
+        "minCount": 1
+      }
+    ],
+    "visibility": [
+      {
+        "allowTrivial": "The action RPG scene begins with the player visible and in frame; this held visibility row accompanies the win assertion.",
+        "entity": "player",
+        "minProjectedPixels": 20
+      }
+    ]
+  }
+}

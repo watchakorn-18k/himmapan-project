@@ -1,0 +1,292 @@
+{
+  "name": "waypoint",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "to-yantra",
+      "press": [
+        "KeyD"
+      ],
+      "holdTicks": 72,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "woke",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "map-key",
+      "press": "KeyM",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "map-open",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "map-key-again",
+      "press": "KeyM",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "map-shut",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "clear",
+      "press": "KeyT",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "quiet",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "use",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "open",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "shut",
+      "press": "Escape",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "closed",
+      "waitTicks": 3,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "home",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "home-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "in-camp",
+      "waitTicks": 4,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "back",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "back-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "returned",
+      "waitTicks": 3,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "checkpoint",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "equals": -1
+          },
+          {
+            "label": "woke",
+            "equals": 0
+          },
+          {
+            "label": "returned",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "panel",
+        "atSteps": [
+          {
+            "label": "open",
+            "equals": "waypoint"
+          },
+          {
+            "label": "closed",
+            "equals": ""
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "area",
+        "atSteps": [
+          {
+            "label": "in-camp",
+            "equals": "camp"
+          },
+          {
+            "label": "returned",
+            "equals": "forest"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "runs",
+        "atSteps": [
+          {
+            "label": "run-started",
+            "equals": 1
+          },
+          {
+            "label": "returned",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerX",
+        "atSteps": [
+          {
+            "label": "returned",
+            "equals": -2.4
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerZ",
+        "atSteps": [
+          {
+            "label": "returned",
+            "equals": 3.6
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "mapOpen",
+        "atSteps": [
+          {
+            "label": "woke",
+            "equals": false
+          },
+          {
+            "label": "map-open",
+            "equals": true
+          },
+          {
+            "label": "map-shut",
+            "equals": false
+          }
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "shrine",
+        "entity": "player",
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  }
+}
