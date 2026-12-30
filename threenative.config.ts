@@ -3,7 +3,7 @@ import type { IThreeNativeConfig } from "@threenative/core";
 const config: IThreeNativeConfig = {
   app: {
     id: "com.threenative.demogame",
-    name: "demo_game",
+    name: "หิมพานต์",
     version: "1.0.0",
     build: 1,
     icon: "public/icon.png",

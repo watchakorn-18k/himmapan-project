@@ -1211,10 +1211,6 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       blades.count = 0;
     };
     const attack = (): void => {
-      if (blades !== undefined) {
-        blades.add();
-        return;
-      }
       const amount = Math.round(damageStats.value(elapsed));
       if (hero.shot === undefined) strike(amount);
       else shoot(hero.shot, [0], amount);
@@ -1583,7 +1579,8 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       if (frameCtx.input.justPressed("damage")) player.takeDamage(18);
       const { bagOpen, uiRequest } = frameCtx.state.getState();
       if (uiRequest !== "") frameCtx.state.set({ uiRequest: "" });
-      // The mouse is not an action binding (`buttons` there are the gamepad's): left hits, right casts.
+      // The mouse is not an action binding (`buttons` there are the gamepad's): left hits, right casts
+      // — or, for a class that gathers its shots, calls one more of them.
       const mouse = touchControls === undefined ? frameCtx.input.raw.pointer.buttons : 0;
       /** The key was pressed, or the HUD button that stands for it. */
       const asked = (action: Parameters<typeof frameCtx.input.justPressed>[0]): boolean =>
@@ -1618,22 +1615,30 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       // A fallen hero swings, casts and rolls no more: the run is over, not the input.
       if (!player.dead) {
         // The camp is a safe zone: hands off the weapons.
+        // Held, a roll waits for the swing under way and goes before the next one.
+        const rolling = asked("dodge") || frameCtx.input.pressed("dodge");
+        const armed = !camp && near === "" && !rolling;
         const attacking =
-          !camp &&
-          near === "" &&
+          armed &&
           (asked("attack") ||
             touch?.attackPressed === true ||
             ((frameCtx.input.pressed("attack") || (mouse & 1) !== 0) && !player.busy));
+        const gathering =
+          armed &&
+          blades !== undefined &&
+          (asked("gather") || frameCtx.input.pressed("gather") || (mouse & 2) !== 0);
         if (attacking && player.strike(attack)) takeAim(FIRE.reach);
+        else if (gathering && player.strike(() => blades.add())) takeAim(FIRE.reach);
         if (
           !camp &&
-          (asked("ability") || (mouse & 2) !== 0 || touch?.abilityPressed === true) &&
+          (asked("ability") ||
+            (blades === undefined && (mouse & 2) !== 0) ||
+            touch?.abilityPressed === true) &&
           mana >= MANA.skill
         )
           ability.cast();
         if (asked("fly")) fly();
-        if (asked("dodge") && player.dodge())
-          emitPlaytestEvent({ entity: "player", name: "dodged" });
+        if (rolling && player.dodge()) emitPlaytestEvent({ entity: "player", name: "dodged" });
         if (!camp && asked("spell") && fireCooldown === 0 && mana >= MANA.talisman) {
           mana -= MANA.talisman;
           fireCooldown = FIRE.cooldown;

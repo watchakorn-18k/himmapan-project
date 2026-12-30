@@ -38,7 +38,7 @@ Exposure policy: `src/render/exposure.ts` (`node_modules/create-threenative/agen
 Kit notes: `node_modules/create-threenative/agent-docs/references/kit-action-rpg.md`.
 
 This game owns dungeon, combat, stats, inventory, persistence and look; `src/game.ts` is portable, `src/main.ts` the web React mount.
-Keys: WASD/arrows move; Space/F attack; E Arcane Surge; Shift roll; Q/U equip toggle; C/R checkpoint.
+Keys: WASD/arrows move; left mouse/F attack; right mouse/E Arcane Surge (the immortal's right mouse/Z gathers blades); Space/Shift roll; Q/U equip toggle; C/R checkpoint.
 
 ## Commands
 

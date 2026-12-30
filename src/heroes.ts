@@ -31,7 +31,7 @@ export interface IHero {
   readonly swing: number;
   /** This class can leave the ground. */
   readonly flies?: true;
-  /** Each attack only calls one shot; the lot leaves together when there are this many. */
+  /** The right button calls one shot at a time; the lot leaves together when there are this many. */
   readonly gathers?: number;
   /** Omitted for a melee class. */
   readonly shot?: IShotSpec;
@@ -120,7 +120,7 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
   },
   immortal: {
     label: "เซียนกระบี่",
-    blurb: "นักบำเพ็ญเพียรผู้ขี่กระบี่เหินฟ้า กด V บินข้ามศัตรูและซากหิน",
+    blurb: "นักบำเพ็ญเพียรผู้ขี่กระบี่เหินฟ้า กด V บินข้ามศัตรูและซากหิน คลิกขวาสะสมกระบี่",
     weapon: "กระบี่เหิน",
     skill: "แปดกระบี่ล่าวิญญาณ",
     skillBlurb: "กระบี่แปดเล่มพุ่งหาศัตรูรอบตัว",

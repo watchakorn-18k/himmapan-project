@@ -61,7 +61,21 @@
     {
       "kind": "input",
       "label": "call-1",
-      "press": "KeyF",
+      "pointerPosition": {
+        "x": 0.6,
+        "y": 0.5,
+        "buttons": 2
+      },
+      "holdTicks": 2
+    },
+    {
+      "kind": "input",
+      "label": "let-go",
+      "pointerPosition": {
+        "x": 0.6,
+        "y": 0.5,
+        "buttons": 0
+      },
       "holdTicks": 1,
       "release": true
     },
@@ -74,7 +88,7 @@
     {
       "kind": "input",
       "label": "call-2",
-      "press": "KeyF",
+      "press": "KeyZ",
       "holdTicks": 1,
       "release": true
     },
@@ -87,7 +101,7 @@
     {
       "kind": "input",
       "label": "call-3",
-      "press": "KeyF",
+      "press": "KeyZ",
       "holdTicks": 1,
       "release": true
     },
@@ -100,7 +114,7 @@
     {
       "kind": "input",
       "label": "call-4",
-      "press": "KeyF",
+      "press": "KeyZ",
       "holdTicks": 1,
       "release": true
     },
@@ -113,7 +127,7 @@
     {
       "kind": "input",
       "label": "call-5",
-      "press": "KeyF",
+      "press": "KeyZ",
       "holdTicks": 1,
       "release": true
     },
@@ -126,7 +140,7 @@
     {
       "kind": "input",
       "label": "call-6",
-      "press": "KeyF",
+      "press": "KeyZ",
       "holdTicks": 1,
       "release": true
     },
@@ -229,6 +243,19 @@
       "kind": "wait",
       "label": "set-down",
       "waitTicks": 90,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "plain",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "plain-landed",
+      "waitTicks": 45,
       "release": true
     }
   ],
@@ -386,8 +413,19 @@
           {
             "label": "shot-landed",
             "equals": 0
+          },
+          {
+            "label": "plain-landed",
+            "equals": 0
           }
         ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "attack",
+        "entity": "player",
+        "minCount": 3
       }
     ]
   }

@@ -140,6 +140,7 @@ export function AbilityBar() {
   const spell = useNumber("spellCooldown");
   const boosted = useNumber("modifierActive") === 1;
   const flying = useNumber("flying") === 1;
+  const gathered = useNumber("blades");
   const level = useNumber("level");
   const xp = useNumber("xp");
   if (!isHeroId(heroClass)) return null;
@@ -196,7 +197,7 @@ export function AbilityBar() {
             size={56}
           />
         )}
-        <Skill act="dodge" art={dodge} hint="Shift" label="กลิ้งหลบ" size={56} />
+        <Skill act="dodge" art={dodge} hint="Space" label="กลิ้งหลบ" size={56} />
         <Skill
           act="spell"
           art={talisman}
@@ -211,16 +212,25 @@ export function AbilityBar() {
           art={ICONS[heroClass].skill}
           cooldown={cooldown}
           glow={boosted}
-          hint="ขวา / E"
+          hint={hero.gathers === undefined ? "ขวา / E" : "E"}
           label={`${hero.skill} ใช้มนตรา 20`}
           poor={mana < 20}
           span={3}
         />
+        {hero.gathers !== undefined && (
+          <Skill
+            act="gather"
+            art={ICONS[heroClass].attack}
+            glow={gathered > 0}
+            hint="ขวา"
+            label={`สะสม${hero.weapon}ทีละเล่ม ครบ ${hero.gathers} แล้วพุ่งพร้อมกัน`}
+          />
+        )}
         <Skill
           act="attack"
           art={ICONS[heroClass].attack}
           hint="ซ้าย"
-          label={`โจมตีด้วย${hero.weapon}${hero.gathers === undefined ? "" : ` เรียกทีละเล่ม ครบ ${hero.gathers} แล้วพุ่ง`}`}
+          label={`โจมตีด้วย${hero.weapon}`}
           size={84}
         />
       </div>

@@ -78,7 +78,7 @@
       "kind": "input",
       "label": "roll",
       "press": [
-        "ShiftLeft"
+        "Space"
       ],
       "holdTicks": 1,
       "release": true
@@ -94,6 +94,43 @@
       "label": "roll-settled",
       "waitTicks": 30,
       "release": true
+    },
+    {
+      "kind": "input",
+      "label": "hold-attack",
+      "pointerPosition": {
+        "x": 0.6,
+        "y": 0.5,
+        "buttons": 1
+      },
+      "holdTicks": 20,
+      "release": false
+    },
+    {
+      "kind": "input",
+      "label": "roll-between-swings",
+      "press": [
+        "Space"
+      ],
+      "holdTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "let-go",
+      "pointerPosition": {
+        "x": 0.6,
+        "y": 0.5,
+        "buttons": 0
+      },
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "last-roll-done",
+      "waitTicks": 40,
+      "release": true
     }
   ],
   "assert": {
@@ -106,7 +143,7 @@
       {
         "name": "dodged",
         "entity": "player",
-        "minCount": 2
+        "minCount": 3
       }
     ],
     "movement": {
