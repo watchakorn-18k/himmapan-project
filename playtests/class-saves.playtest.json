@@ -1,0 +1,219 @@
+{
+  "name": "himmapan-each-class-keeps-its-save",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "equip",
+      "press": "KeyQ",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "equipped",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "open-bag",
+      "press": "KeyI",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "bag-open",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "click",
+      "label": "switch",
+      "at": {
+        "element": {
+          "selector": "#command-new-hero"
+        }
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "menu",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "heroClass",
+        "equals": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "menu-drawn",
+      "waitTicks": 120,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "choose-archer",
+      "press": "Digit2",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "archer-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "open-bag-2",
+      "press": "KeyI",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "bag-open-2",
+      "waitTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "click",
+      "label": "switch-back",
+      "at": {
+        "element": {
+          "selector": "#command-new-hero"
+        }
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "menu-2",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "heroClass",
+        "equals": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "menu-2-drawn",
+      "waitTicks": 120,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "continue-swordsman",
+      "press": "Digit1",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "swordsman-back",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "settled",
+      "waitTicks": 10,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "heroClass",
+        "atSteps": [
+          {
+            "label": "menu-drawn",
+            "equals": ""
+          },
+          {
+            "label": "archer-ready",
+            "equals": "archer"
+          },
+          {
+            "label": "swordsman-back",
+            "equals": "swordsman"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "equippedItem",
+        "atSteps": [
+          {
+            "label": "equipped",
+            "equals": "ember-blade"
+          },
+          {
+            "label": "archer-ready",
+            "equals": "rusted-blade"
+          },
+          {
+            "label": "settled",
+            "equals": "ember-blade"
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "saves.archer",
+        "atSteps": [
+          {
+            "label": "menu-2-drawn",
+            "equals": 1
+          }
+        ]
+      }
+    ]
+  }
+}

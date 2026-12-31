@@ -41,7 +41,7 @@ export function openChooser(
   ctx: GameCtx,
   models: Readonly<Record<HeroId, IMannequin>>,
   camera: PerspectiveCamera,
-  choose: (id: HeroId) => void,
+  choose: (id: HeroId, afresh: boolean) => void,
 ): SceneFrame<GameState, IPhysicsContext> {
   const figures = HERO_IDS.map(
     (id, index) =>
@@ -65,11 +65,13 @@ export function openChooser(
     for (const figure of figures) figure.update(dt);
     if (chosen) return;
     const request = frame.state.getState().heroRequest;
+    const afresh = request.startsWith("new:");
+    const asked = afresh ? request.slice(4) : request;
     const id = HERO_IDS.find(
-      (candidate, index) => candidate === request || frame.input.justPressed(`hero${index + 1}`),
+      (candidate, index) => candidate === asked || frame.input.justPressed(`hero${index + 1}`),
     );
     if (id === undefined) return;
     chosen = true;
-    choose(id);
+    choose(id, afresh);
   };
 }

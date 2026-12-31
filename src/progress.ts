@@ -1,6 +1,7 @@
 import { createBackend } from "@threenative/backend";
+import { HERO_IDS, type HeroId, isHeroId } from "./heroes.js";
 
-/** The player's one save. `@threenative/backend` keeps it under this key locally and on the host. */
+/** The one save every class shared before each had its own; now read only to hand it to its class. */
 const SAVE_KEY = "threenative.action-rpg.progress";
 
 interface IReadableStore<T> {
@@ -10,33 +11,70 @@ interface IReadableStore<T> {
 /** One client for the page: it owns the local cache, so nothing here touches localStorage. */
 const backend = createBackend();
 
-/** The last copy this page read or wrote, so the synchronous read has an answer before any await. */
-let known: Record<string, unknown> | undefined;
+type Save = Record<string, unknown>;
 
-function progressOf(value: unknown): Record<string, unknown> | undefined {
+/** Each class's own save, as this page last read or wrote it; undefined until the first read. */
+let saves: Map<HeroId, Save> | undefined;
+
+/** Whose save is being played. Empty when the page opens, so the class screen always comes first. */
+let playing: HeroId | "" = "";
+
+const keyOf = (id: HeroId): string => `${SAVE_KEY}.${id}`;
+
+function progressOf(value: unknown): Save | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
+    ? (value as Save)
     : undefined;
 }
 
-/** The local cache, synchronously: what `hydrateProgress` read, or the caller's initial state. */
-export function loadProgress<T extends Record<string, unknown>>(initial: T): T {
-  return { ...initial, ...(known ?? {}) };
+/** The save being played over the initial state, synchronously; the bare initial state on the class screen. */
+export function loadProgress<T extends Save>(initial: T): T {
+  return { ...initial, ...(playing === "" ? undefined : saves?.get(playing)) };
 }
 
 /**
- * The save this device last knew, one await deep: the local cache answers at once and the host
- * fills it in when it is reachable, so a cleared `localStorage` still finds the hosted progress.
- * A player from before the backend kept the save under the same raw key, which is read once when
- * the backend has nothing and written through; it is left in place, because it is the only copy
- * when that write cannot land.
+ * The first call on a page reads every class's save: the local cache answers at once and the host
+ * fills it in when it is reachable. A save from when there was only one goes to the class it was
+ * played as, unless that class already has its own; the old copy is left in place.
  */
-export async function hydrateProgress<T extends Record<string, unknown>>(initial: T): Promise<T> {
-  const hosted = progressOf(await backend.db.get(SAVE_KEY).catch(() => undefined));
-  const legacy = hosted === undefined ? progressOf(readLegacy()) : undefined;
-  if (legacy !== undefined) await backend.db.set(SAVE_KEY, legacy).catch(() => undefined);
-  known = hosted ?? legacy;
+export async function hydrateProgress<T extends Save>(initial: T): Promise<T> {
+  if (saves === undefined) {
+    const read = async (key: string): Promise<Save | undefined> =>
+      progressOf(await backend.db.get(key).catch(() => undefined));
+    const [shared, ...own] = await Promise.all([
+      read(SAVE_KEY),
+      ...HERO_IDS.map((id) => read(keyOf(id))),
+    ]);
+    const found = new Map<HeroId, Save>();
+    for (const [index, id] of HERO_IDS.entries()) {
+      const save = own[index];
+      if (save !== undefined) found.set(id, save);
+    }
+    const old = shared ?? progressOf(readLegacy());
+    const id = old?.heroClass;
+    if (old !== undefined && typeof id === "string" && isHeroId(id) && !found.has(id)) {
+      found.set(id, old);
+      void backend.db.set(keyOf(id), old).catch(() => undefined);
+    }
+    saves = found;
+  }
   return loadProgress(initial);
+}
+
+/** Play this class's save from the next load on, or none of them. False when it has no save yet. */
+export function selectProgress(id: HeroId | ""): boolean {
+  playing = id;
+  return id !== "" && saves?.has(id) === true;
+}
+
+/** The level each saved class has reached, for the class screen. */
+export function savedLevels(): Partial<Record<HeroId, number>> {
+  return Object.fromEntries([...(saves ?? [])].map(([id, save]) => [id, Number(save.level ?? 1)]));
+}
+
+/** How many hunts the furthest class has begun, so a new hero hunts a forest none of them has. */
+export function huntsBegun(): number {
+  return Math.max(0, ...[...(saves?.values() ?? [])].map((save) => Number(save.runs ?? 0)));
 }
 
 function readLegacy(): unknown {
@@ -49,11 +87,13 @@ function readLegacy(): unknown {
 }
 
 /** ctx.state is the core createGameStore instance; this kit only serialises its JSON projection. */
-export function saveProgress<T extends Record<string, unknown>>(store: IReadableStore<T>): void {
+export function saveProgress<T extends Save>(store: IReadableStore<T>): void {
+  if (playing === "") return;
   // One snapshot per save: the upload may still be in flight while the next frame mutates state.
-  known = { ...store.getState() };
+  const save = { ...store.getState() };
+  saves?.set(playing, save);
   // Fire and forget: the write lands in the local cache before the upload, and a save must never
   // stop the game. ponytail: a version conflict settles on the host's copy, so two open tabs keep
   // the later tab's host copy; merge on `BackendError.value` when saves must reconcile.
-  void backend.db.set(SAVE_KEY, known).catch(() => undefined);
+  void backend.db.set(keyOf(playing), save).catch(() => undefined);
 }

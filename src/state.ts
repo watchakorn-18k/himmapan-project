@@ -94,7 +94,9 @@ export type GameState = {
   uiReady: boolean;
   /** The chosen class; empty until the player picks one, which is what opens the chooser. */
   heroClass: HeroId | "";
-  /** What the class screen asked for: a class id, or "new" to go back to it. Read once. */
+  /** The level of every class that has a save, for the class screen. */
+  saves: Partial<Record<HeroId, number>>;
+  /** What the class screen asked for: a class id, `new:` and an id to start it over, or "new" to go back to it. Read once. */
   heroRequest: string;
   maxHealth: number;
   /** 1 once the run has stepped its first frame; 0 on the class screen and while a run loads. */

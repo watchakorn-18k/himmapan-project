@@ -30,7 +30,14 @@ import { describeDrops, rollDrops } from "../loot/drops.js";
 import { emitPlaytestEvent } from "../playtest-events.js";
 import { CAMP_AURA, GROUNDS, groundsOf, shrineName } from "../level/areas.js";
 import { type IForestMap, WAYPOINTS, createForestMap } from "../level/forest-map.js";
-import { hydrateProgress, loadProgress, saveProgress } from "../progress.js";
+import {
+  huntsBegun,
+  hydrateProgress,
+  loadProgress,
+  saveProgress,
+  savedLevels,
+  selectProgress,
+} from "../progress.js";
 import { VIEW_TURN, createDungeonCamera } from "../render/camera.js";
 import { Blades } from "../abilities/Blades.js";
 import { type Beast, createShot, FEMALE, type Look, LOOKS } from "../render/costumes.js";
@@ -211,6 +218,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     mapOpen: false,
     uiReady: false,
     heroClass: "",
+    saves: {},
     heroRequest: "",
     maxHealth: 100,
     mana: 100,
@@ -383,6 +391,8 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     const { uiReady: _uiReady, ...restored } = loadProgress(Play.initialState);
     ctx.state.set({
       ...restored,
+      saves: savedLevels(),
+      bagOpen: false,
       blades: 0,
       flying: 0,
       riding: 0,
@@ -394,15 +404,23 @@ export class Play extends Scene<GameState, IPhysicsContext> {
       uiRequest: "",
     });
     ctx.state.flush();
-    /** Start a fresh run as this class, or with no class go back to choosing one. */
-    const begin = (heroClass: HeroId | ""): void => {
+    /** Go on as this class, from nothing when it has no save or `afresh`; with no class, go back to choosing. */
+    const begin = (heroClass: HeroId | "", afresh = false): void => {
+      if (selectProgress(heroClass) && !afresh) {
+        const { uiReady: _connected, ...saved } = loadProgress(Play.initialState);
+        ctx.state.set({ ...saved, runReady: 0 });
+        ctx.state.flush();
+        void ctx.goto("play");
+        return;
+      }
       const { uiReady: _ready, ...fresh } = Play.initialState;
       const hero = heroClass === "" ? undefined : HEROES[heroClass];
       ctx.state.set({
         ...fresh,
         heroClass,
+        saves: savedLevels(),
         // A new hero hunts a new forest too.
-        runs: ctx.state.getState().runs + (hero === undefined ? 0 : 1),
+        runs: huntsBegun() + 1,
         ...(hero === undefined
           ? {}
           : {
@@ -1629,6 +1647,8 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         frameCtx.state.getState().heroRequest === "new" ||
         frameCtx.state.getState().uiRequest === "new-hero"
       ) {
+        // A fall was written down as it happened; anything else is kept as it stands.
+        if (!player.dead) saveProgress(ctx.state);
         begin("");
         return;
       }

@@ -28,6 +28,7 @@ export function InventoryPanel() {
   const command = (act: string, label: string, key: string) => (
     <button
       className="pointer-events-auto flex cursor-pointer justify-between text-text/80 outline-none hover:text-white focus-visible:text-white focus-visible:underline"
+      id={`command-${act}`}
       data-tn-interactive
       onClick={(event) => {
         event.currentTarget.blur();
@@ -101,7 +102,7 @@ export function InventoryPanel() {
           {command("portal", area === "camp" ? "กลับเข้าป่า" : "กลับค่าย", "B")}
           {command("save", "บันทึก", "C")}
           {command("restart", "กลับจุดบันทึก", "R")}
-          {command("new-hero", "เริ่มใหม่ เปลี่ยนอาชีพ", "")}
+          {command("new-hero", "บันทึกแล้วเปลี่ยนตัวละคร", "")}
         </div>
       </div>
     </aside>
