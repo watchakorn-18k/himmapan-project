@@ -116,7 +116,7 @@ export type GameState = {
   blades: number;
   /** 1 while the hero rides the sword. */
   flying: number;
-  /** 1 while the hero rides the buffalo. */
+  /** 1 while the hero rides the class's own animal. */
   riding: number;
   gameOver: number;
   gameWon: number;

@@ -53,6 +53,30 @@ def horned(g, s, n):
     g.polygon([(x * n, y * n) for x, y in ((.36, .42), (.64, .42), (.66, .56), (.59, .82), (.41, .82), (.34, .56))], fill=255); [g.polygon([(( .5 + k * x) * n, y * n) for x, y in ((.15, .47), (.33, .52), (.16, .58))], fill=255) for k in (1, -1)]
     for x in (.42, .58): blob(s, n, x, .55, .022, (40, 16, 8, 255)); blob(s, n, .5 + (x - .5) * .55, .76, .016, (40, 16, 8, 255))
 icon("swordsman-ride", (255, 170, 90), horned)
+def shape(g, n, points, f=255): g.polygon([(x * n, y * n) for x, y in points], fill=f)
+def stag(g, s, n):
+    for k in (1, -1):
+        for a, b, w in (((.05, .42), (.13, .3), .035), ((.13, .3), (.27, .2), .03), ((.27, .2), (.27, .07), .022), ((.13, .3), (.1, .12), .022), ((.22, .235), (.4, .17), .02)): g.line([((.5 + k * a[0]) * n, a[1] * n), ((.5 + k * b[0]) * n, b[1] * n)], fill=255, width=int(w * n))
+        shape(g, n, [(.5 + k * x, y) for x, y in ((.1, .46), (.31, .4), (.13, .55))])
+    shape(g, n, ((.39, .42), (.61, .42), (.63, .55), (.555, .84), (.445, .84), (.37, .55)))
+    for k in (1, -1): blob(s, n, .5 + k * .075, .55, .02, (40, 24, 8, 255))
+    blob(s, n, .5, .81, .03, (40, 24, 8, 255))
+icon("archer-ride", (255, 205, 95), stag)
+def tusker(g, s, n):
+    for k in (1, -1):
+        shape(g, n, [(.5 + k * x, y) for x, y in ((.13, .24), (.3, .2), (.42, .34), (.38, .56), (.26, .66), (.15, .52))], 150)
+        g.line([((.5 + k * x) * n, y * n) for x, y in ((.12, .56), (.17, .7), (.27, .77))], fill=255, width=int(.035 * n), joint="curve")
+    blob(g, n, .42, .28, .12); blob(g, n, .58, .28, .12); shape(g, n, ((.31, .3), (.69, .3), (.66, .54), (.57, .64), (.55, .86), (.62, .9), (.6, .95), (.48, .93), (.44, .64), (.34, .54)))
+    for x in (.4, .6): blob(s, n, x, .43, .02, (40, 16, 8, 255))
+    [s.line([(.455 * n, y * n), (.55 * n, y * n)], fill=(90, 40, 20, 255), width=int(.01 * n)) for y in (.66, .73, .8)]
+icon("musketeer-ride", (255, 150, 95), tusker)
+def prowler(g, s, n):
+    blob(g, n, .5, .5, .27); blob(g, n, .5, .64, .17); ink = (4, 26, 18, 255)
+    for k in (1, -1):
+        blob(g, n, .5 + k * .2, .26, .085); at = lambda *p: [((.5 + k * x) * n, y * n) for x, y in p]
+        s.polygon(at((.05, .52), (.18, .42), (.17, .52)), fill=ink); s.polygon(at((.27, .5), (.15, .57), (.265, .56)), fill=ink); s.polygon(at((.25, .62), (.14, .64), (.22, .67)), fill=ink); s.polygon(at((.03, .25), (.05, .4), (.09, .27)), fill=ink); s.line(at((0, .66), (.08, .7)), fill=ink, width=int(.014 * n)); g.polygon(at((.05, .74), (.1, .74), (.075, .93)), fill=255)
+    s.polygon([(.455 * n, .59 * n), (.545 * n, .59 * n), (.5 * n, .65 * n)], fill=ink)
+icon("shaman-ride", (90, 255, 175), prowler)
 def yan(g, s, n):
     s.polygon([(.36 * n, .3 * n), (.66 * n, .26 * n), (.7 * n, .86 * n), (.38 * n, .88 * n)], fill=(226, 178, 84, 255)); [s.line([(.41 * n, y * n), (.64 * n, (y - .02) * n)], fill=(150, 24, 16, 255), width=int(.02 * n)) for y in (.62, .69, .76, .83)]; s.ellipse([.44 * n, .38 * n, .6 * n, .54 * n], outline=(150, 24, 16, 255), width=int(.02 * n)); fire(g, n, .52, .62, 1.05)
 icon("talisman", (255, 110, 30), yan)

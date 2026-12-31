@@ -13,7 +13,7 @@ import { type IEnvironmentSample, sampleEnvironment } from "@threenative/core/re
 import { CastPool, SpellWorld, createFireball } from "@threenative/core/spells";
 import { createFire, createFireflies, createGroundMist } from "@threenative/core/vfx";
 import { Spits } from "../abilities/Spits.js";
-import { createCreature, type WildModels, WILDS } from "../render/creatures.js";
+import { createSteed, type WildModels, WILDS } from "../render/creatures.js";
 import { createPools } from "../render/pools.js";
 import { createWeather } from "../render/weather.js";
 import { CollisionShape3D, type IPhysicsContext, buildStaticColliders } from "@threenative/physics";
@@ -130,8 +130,6 @@ const BLADES = { count: 8, damage: 7, range: 9, speed: 18, spread: 0.02 } as con
 const FLIGHT = { cost: 10, drain: 9 } as const;
 /** How near the temple's door a flyer drops to pass under its lintel. */
 const LINTEL = 4.5;
-/** Slate skin, black horns and hooves, a red cloth with a gilded hem. */
-const BUFFALO = { glow: 0x8a5a14, hide: 0x3d3933, mane: 0xa81f14, mark: 0x1c1919, name: "buffalo" };
 /** Beasts made in one frame of a crossing: a few milliseconds each. */
 const UNBORN_A_FRAME = 3;
 const UP = new Vector3(0, 1, 0);
@@ -274,7 +272,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
   #plants: ForestModels | undefined;
   #camp: CampModels | undefined;
   #wilds: WildModels | undefined;
-  #buffalo: IMannequin | undefined;
+  #steed: IMannequin | undefined;
   #surfaces: ISurfaceTextures | undefined;
   #dungeon: IDungeon | undefined;
   #yard: ReturnType<typeof createCamp> | undefined;
@@ -290,16 +288,16 @@ export class Play extends Scene<GameState, IPhysicsContext> {
     const saved = await hydrateProgress(Play.initialState);
     const hero = saved.area === "camp" && isHeroId(saved.heroClass) ? saved.heroClass : undefined;
     const looks: readonly Look[] = hero === undefined ? LOOKS : [hero, ...FOLK];
-    const rides = isHeroId(saved.heroClass) && HEROES[saved.heroClass].rides === true;
-    const [maleClips, femaleClips, bodies, sky, buffalo] = await Promise.all([
+    const mount = isHeroId(saved.heroClass) ? HEROES[saved.heroClass].rides : undefined;
+    const [maleClips, femaleClips, bodies, sky, steed] = await Promise.all([
       ctx.assets.model<IMannequin>("fighters/clips-m.glb"),
       ctx.assets.model<IMannequin>("fighters/clips-f.glb"),
       Promise.all(looks.map((look) => ctx.assets.model<IMannequin>(`fighters/${look}.glb`))),
       // Only the photo-sky override reads the photograph; the atmosphere sky is computed.
       SKY_OPTIONS.sky === "photo" ? ctx.assets.texture("sky.jpg") : undefined,
-      rides ? ctx.assets.model<IMannequin>("wilds/buffalo.glb") : undefined,
+      mount && ctx.assets.model<IMannequin>(mount.model),
     ]);
-    this.#buffalo = buffalo;
+    this.#steed = steed;
     this.#sky = sky;
     this.#fighters = Object.fromEntries(
       looks.map((look, index) => [
@@ -674,9 +672,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
         saveProgress({ getState: () => ({ ...ctx.state.getState(), ...reborn() }) });
         emitPlaytestEvent({ entity: "player", name: "died" });
       },
-      this.#buffalo === undefined
-        ? undefined
-        : createCreature({ buffalo: this.#buffalo }, BUFFALO, "buffalo"),
+      this.#steed && hero.rides && createSteed(this.#steed, hero.rides.steed),
     );
     playerRef.value = player;
     const boon = (id: BoonId): number => sumOf(ctx.state.getState().boons, id);
@@ -1727,7 +1723,7 @@ export class Play extends Scene<GameState, IPhysicsContext> {
           mana >= MANA.skill
         )
           ability.cast();
-        if (asked("fly")) (hero.rides === true ? ride : fly)();
+        if (asked("fly")) (hero.rides === undefined ? fly : ride)();
         if (rolling && player.dodge()) emitPlaytestEvent({ entity: "player", name: "dodged" });
         if (!camp && asked("spell") && fireCooldown === 0 && mana >= MANA.talisman) {
           mana -= MANA.talisman;

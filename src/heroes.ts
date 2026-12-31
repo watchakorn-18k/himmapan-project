@@ -9,6 +9,24 @@ export interface IShotSpec {
   readonly splash?: number;
 }
 
+/** What a class calls with V and rides. */
+export type Steed = "buffalo" | "deer" | "elephant" | "sming";
+/**
+ * Like Twilight Princess's horse, a mount has a high cap, a gentle start and a turn of its own
+ * (zeldaret/tp src/d/actor/d_a_horse.cpp:171, :183, :157), tuned down to a forest's clearings.
+ */
+export interface IMount {
+  readonly steed: Steed;
+  /** Its sculpted body, under `assets/`. */
+  readonly model: string;
+  readonly label: string;
+  /** Times the class's own walking speed. */
+  readonly haste: number;
+  /** How quickly it reaches its speed, and its heading, per second. */
+  readonly grip: number;
+  readonly turn: number;
+}
+
 export interface IStroke {
   readonly clip: string;
   /** Seconds into the action when the blade crosses the front of the figure or the shot leaves. */
@@ -31,8 +49,8 @@ export interface IHero {
   readonly swing: number;
   /** This class can leave the ground. */
   readonly flies?: true;
-  /** This class calls a buffalo and rides it. */
-  readonly rides?: true;
+  /** The animal this class calls. */
+  readonly rides?: IMount;
   /** The right button calls one shot at a time; the lot leaves together when there are this many. */
   readonly gathers?: number;
   /** Omitted for a melee class. */
@@ -57,7 +75,14 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
     speed: 4.8,
     damage: 12,
     swing: 0.8,
-    rides: true,
+    rides: {
+      steed: "buffalo",
+      model: "wilds/buffalo.glb",
+      label: "ควาย",
+      haste: 1.6,
+      grip: 5,
+      turn: 7,
+    },
     clips: {
       ability: { clip: "Sword_Regular_C", contact: 0.08, sweep: 1 },
       attack: [
@@ -69,7 +94,7 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
   },
   archer: {
     label: "นักธนู",
-    blurb: "พรานไพร เคลื่อนที่ไว ยิงถี่จากระยะไกล",
+    blurb: "พรานไพร เคลื่อนที่ไว ยิงถี่จากระยะไกล กด V เรียกกวางทองมาขี่",
     weapon: "ธนูไม้ไผ่",
     skill: "ศรเจ็ดดอก",
     skillBlurb: "ยิงลูกศรเจ็ดดอกเป็นรูปพัด",
@@ -78,6 +103,14 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
     speed: 5.4,
     damage: 11,
     swing: 0.5,
+    rides: {
+      steed: "deer",
+      model: "wilds/deer.glb",
+      label: "กวางทอง",
+      haste: 1.7,
+      grip: 7,
+      turn: 9,
+    },
     shot: { range: 14, speed: 24 },
     clips: {
       ability: { clip: "Bow_Shoot", contact: 0.29 },
@@ -87,7 +120,7 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
   },
   musketeer: {
     label: "นักปืนคาบศิลา",
-    blurb: "กระสุนหนักหน่วง แต่ต้องบรรจุดินปืนใหม่ทุกนัด",
+    blurb: "กระสุนหนักหน่วง แต่ต้องบรรจุดินปืนใหม่ทุกนัด กด V เรียกช้างศึกมาขี่",
     weapon: "ปืนคาบศิลา",
     skill: "กระสุนปราย",
     skillBlurb: "ยิงลูกปรายหกเม็ดในระยะใกล้",
@@ -96,6 +129,14 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
     speed: 4.4,
     damage: 34,
     swing: 1.3,
+    rides: {
+      steed: "elephant",
+      model: "wilds/elephant.glb",
+      label: "ช้างศึก",
+      haste: 1.45,
+      grip: 3,
+      turn: 4,
+    },
     shot: { range: 18, speed: 60 },
     clips: {
       ability: { clip: "Rifle_Shoot", contact: 0.15 },
@@ -105,7 +146,7 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
   },
   shaman: {
     label: "หมอผี",
-    blurb: "ผู้เรียกวิญญาณ ดวงไฟผีระเบิดโดนศัตรูรอบข้าง",
+    blurb: "ผู้เรียกวิญญาณ ดวงไฟผีระเบิดโดนศัตรูรอบข้าง กด V เรียกเสือสมิงมาขี่",
     weapon: "มนตร์อาคม",
     skill: "หมอกพิษอาคม",
     skillBlurb: "ปล่อยหมอกพิษกัดกินศัตรูสี่วินาที",
@@ -114,6 +155,14 @@ export const HEROES: Readonly<Record<HeroId, IHero>> = {
     speed: 4.6,
     damage: 14,
     swing: 0.7,
+    rides: {
+      steed: "sming",
+      model: "wilds/sming.glb",
+      label: "เสือสมิง",
+      haste: 1.65,
+      grip: 6,
+      turn: 8,
+    },
     shot: { range: 12, speed: 13, splash: 1.6 },
     clips: {
       ability: { clip: "Spell_Simple_Shoot", contact: 0.25 },

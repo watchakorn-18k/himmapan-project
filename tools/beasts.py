@@ -243,12 +243,12 @@ def gate():
     limb("body", soft, hard, tris=2600, voxel=.028, rough=.06, grain=8, smooth=2, paint=lambda x, y, z: M if noise.noise(V((x, y, z)) * 3.4) + (.5 - y) * .3 > .2 else N if noise.noise(V((x, y, z)) * 9) > .12 else None)
 
 # ---- the swordsman's mount: a swamp buffalo under a red cloth, its legs in two pieces so the knees fold ----
-def drape(bms, z0, z1, spread, role=N, lift=.022, rows=9, cols=14):
+def drape(bms, z0, z1, spread, role=N, lift=.022, rows=9, cols=14, mid=.9):
     """A cloth over a back: rays from outside find the skin, and the cloth lies `lift` above it. Returns it and its hem."""
     trees = [BVHTree.FromBMesh(bm) for bm, _ in bms]
     def on(a, z):
-        way = V((sin(a), cos(a), 0)); far = V((0, .9, z)) + way * 2
-        return V((0, .9, z)) + way * (2 - min(h[3] for h in (t.ray_cast(B(far), B(-way)) for t in trees) if h[3]) + lift)
+        way = V((sin(a), cos(a), 0)); far = V((0, mid, z)) + way * 2
+        return V((0, mid, z)) + way * (2 - min(h[3] for h in (t.ray_cast(B(far), B(-way)) for t in trees) if h[3]) + lift)
     grid = [[on((c / cols * 2 - 1) * spread, z0 + (z1 - z0) * r / rows) for c in range(cols + 1)] for r in range(rows + 1)]
     bm = bmesh.new(); vs = [[bm.verts.new(B(p)) for p in row] for row in grid]
     for r in range(rows):
@@ -278,7 +278,57 @@ def buffalo():
     limb("head", head, face, at=(0, 1.1, .84), tris=1500, voxel=.018, smooth=3)
     limb("tail", curve([(0, 1.08, -.9), (0, .95, -1.0), (0, .7, -1.03), (0, .5, -1.02)], [.045, .032, .024, .02]) + [ball((0, .42, -1.02), (.045, .12, .045), M, 10)], at=(0, 1.08, -.9), tris=260, voxel=.018)
 
-BODIES = dict(gate=gate, crab=crab, spider=spider, scorpion=scorpion, serpent=serpent, tiger=tiger, buffalo=buffalo, lion=lion, bee=bee, bat=bat, bird=bird, jelly=jelly, krasue=krasue, toad=toad, crystal=crystal, coral=coral, mushroom=mushroom)
+# ---- the other mounts: a golden stag, a war elephant, and the tiger a shaman's spirit walks in ----
+def folded(x, front, back, heights, girths, toe, tris=(300, 240), paint=None):
+    """Four legs in two pieces each. `heights` are the hip, the knee and the ankle; `girths` run hip, thigh, knee, shank, ankle."""
+    (hip_y, knee_y, foot_y), (a, b, c, d, e) = heights, girths
+    for s, side in ((1, "l"), (-1, "r")):
+        for end, z, fat, bend, under in (("f", front, .88, .02, .02), ("b", back, 1, -.1, -.04)):
+            hip, knee, foot = (s * x, hip_y, z), (s * x, knee_y, z + bend), (s * x, foot_y, z + under); half = lambda p, q: tuple((i + j) / 2 for i, j in zip(p, q))
+            limb(f"leg_{end}{side}", curve([hip, half(hip, knee), knee], [a * fat, b * fat, c]), at=hip, tris=tris[0], voxel=.022, paint=paint)
+            soft, hard = toe(s * x, foot[2]); limb(f"shin_{end}{side}", curve([knee, half(knee, foot), foot], [c, d, e]) + soft, hard, at=knee, tris=tris[1], voxel=.018, paint=paint)
+def saddled(trunk, z0, z1, spread, mid, thin=.018):
+    cloth, hems = drape(trunk, z0, z1, spread, mid=mid); return [cloth] + [p for hem in hems for p in cord([tuple(q) for q in hem], thin, G)]
+def ring(w, h, y, z, r, role=N, n=14, tilt=.1):
+    return cord([(sin(a / n * tau) * w, y - cos(a / n * tau) * h, z - tilt * abs(sin(a / n * pi))) for a in range(n + 1)], r, role)
+def deer():
+    folded(.15, .42, -.5, (.86, .46, .09), (.15, .1, .052, .034, .04), lambda x, z: ([], [rod((x + k * .02, 0, z + .035), (x + k * .017, .09, z + .012), .034, .026, N, 7) for k in (-1, 1)]), tris=(280, 200))
+    trunk = [ball((0, .97, .34), (.225, .28, .34)), ball((0, .96, -.08), (.235, .235, .5)), ball((0, 1.0, -.48), (.22, .25, .29)), ball((0, 1.08, .42), (.14, .2, .2))] + both(lambda s: [ball((s * .13, .93, .38), (.11, .23, .17)), ball((s * .12, .95, -.48), (.13, .24, .22))])
+    coat = lambda x, y, z: M if y < .79 or (y > .92 and noise.noise(V((x, y, z)) * 10) > .42) or z < -.7 else None
+    limb("body", trunk, saddled(trunk, -.36, .16, 1.25, .95) + ring(.2, .27, 1.02, .5, .017) + [ball((0, .75, .52), (.04, .05, .04), G, 10)], tris=2100, voxel=.022, rough=.005, grain=6, paint=coat)
+    head = curve([(0, 1.06, .46), (0, 1.3, .64), (0, 1.52, .74)], [.17, .122, .095]) + [ball((0, 1.6, .82), (.092, .1, .13)), ball((0, 1.55, .97), (.058, .058, .13)), ball((0, 1.5, .9), (.05, .045, .11))] + both(lambda s: [ball((s * .17, 1.68, .74), (.1, .048, .035)), ball((s * .055, 1.63, .87), (.04, .035, .05))])
+    def antler(s):
+        at = lambda *path: [(s * x, y, z) for x, y, z in path]
+        return curve(at((.05, 1.68, .78), (.13, 1.84, .7), (.27, 2.0, .62), (.34, 2.2, .64), (.29, 2.38, .74)), [.03, .028, .024, .018, .004], G) + [q for a, b, r in (((.07, 1.73, .76), (.12, 1.9, .94), .022), ((.2, 1.93, .66), (.24, 2.14, .78), .02), ((.31, 2.08, .62), (.46, 2.26, .56), .019)) for q in (rod(*at(a, b), r, .003, G),)]
+    limb("head", head, both(lambda s: antler(s) + [ball((s * .082, 1.63, .885), .02, N, 10)]) + [ball((0, 1.565, 1.09), (.034, .028, .022), N, 10)] + ring(.135, .13, 1.32, .69, .014, G, 12, -.02), at=(0, 1.08, .46), tris=1500, voxel=.016, smooth=3, paint=lambda x, y, z: M if (y < 1.53 and z > .86) or (z - (y - 1.3) * .5 > .73 and y < 1.5) else None)
+    limb("tail", curve([(0, 1.08, -.74), (0, 1.0, -.86), (0, .88, -.9)], [.05, .05, .015]), at=(0, 1.08, -.74), tris=120, voxel=.016, paint=lambda x, y, z: M if z < -.85 else None)
+def elephant():
+    folded(.29, .42, -.72, (1.16, .6, .17), (.27, .21, .165, .145, .165), lambda x, z: ([rod((x, .0, z + .01), (x, .17, z), .185, .16)], [ball((x + sin(a) * .165, .06, z + .01 + cos(a) * .165), (.045, .05, .035), M, 8) for a in (-.75, 0, .75)]), tris=(320, 320))
+    trunk = [ball((0, 1.38, .28), (.45, .48, .5)), ball((0, 1.36, -.25), (.53, .55, .62)), ball((0, 1.36, -.72), (.45, .48, .42)), ball((0, 1.52, .66), (.27, .33, .32))] + both(lambda s: [ball((s * .27, 1.3, .4), (.2, .4, .27)), ball((s * .27, 1.28, -.72), (.22, .42, .32))])
+    girth = [p for s in (1, -1) for p in cord([(s * .535 * sin(a), 1.36 - .548 * cos(a), -.25) for a in (0, .4, .8, 1.2, 1.5)], .028)]
+    limb("body", trunk, saddled(trunk, -.85, .1, 1.5, 1.36, .024) + girth + ring(.33, .4, 1.42, .72, .03) + [ball((0, .97, .66), (.06, .075, .055), G, 10)], tris=2500, voxel=.034, rough=.014, grain=7)
+    head = [ball((0, 1.62, 1.04), (.28, .32, .28)), ball((0, 1.42, 1.18), (.19, .21, .17)), ball((0, 1.55, .8), (.24, .27, .2))] + both(lambda s: [ball((s * .11, 1.86, 1.0), (.15, .13, .16)), ball((s * .13, 1.42, 1.16), (.1, .1, .12)), ball((s * .2, 1.66, 1.16), (.07, .06, .08))])
+    tusk = lambda s: curve([(s * .14, 1.36, 1.24), (s * .2, 1.2, 1.42), (s * .21, 1.15, 1.62), (s * .17, 1.22, 1.82)], [.044, .042, .032, .004], M) + [rod((s * .165, 1.29, 1.32), (s * .185, 1.24, 1.38), .056, role=G)]
+    veil = [ball((0, 1.76, 1.215), (.105, .15, .095), N, 12), ball((0, 1.6, 1.315), (.04, .05, .03), G, 8)]
+    limb("head", head, both(lambda s: tusk(s) + [ball((s * .262, 1.67, 1.2), .02, G, 10)]) + veil + cord([(cos(a) * .3, 1.72 + sin(a) * .2, 1.02 + sin(a) * .05) for a in (i / 10 * pi for i in range(11))], .02, G), at=(0, 1.58, .78), tris=1500, voxel=.026, rough=.01, smooth=3)
+    limb("nose", curve([(0, 1.52, 1.2), (0, 1.27, 1.4), (0, .98, 1.47), (0, .7, 1.45), (0, .47, 1.5), (0, .38, 1.63)], [.16, .13, .105, .085, .068, .055]), at=(0, 1.5, 1.24), tris=460, voxel=.024, rough=.008, grain=14)
+    for s, side in ((1, "l"), (-1, "r")):
+        limb(f"ear_{side}", [ball((s * .32, 1.6, .78), (.035, .3, .24)), ball((s * .32, 1.36, .8), (.032, .22, .15)), ball((s * .29, 1.66, .92), (.05, .15, .07))], at=(s * .28, 1.64, .96), tris=260, voxel=.02, rough=.008)
+    limb("tail", curve([(0, 1.56, -1.08), (0, 1.3, -1.22), (0, .95, -1.22)], [.06, .036, .022]) + [ball((0, .84, -1.21), (.035, .12, .035))], at=(0, 1.56, -1.08), tris=200, voxel=.02)
+def sming():
+    stripe = lambda x, y, z: M if sin(z * 25 + noise.noise(V((x, y, z)) * 4) * 4 + abs(x) * 6 + (y * 22 if y < .7 else 0)) > .74 else None
+    folded(.19, .47, -.54, (.84, .42, .07), (.2, .135, .085, .062, .068), lambda x, z: ([ball((x, .055, z + .06), (.092, .058, .14))], [spike((x + i * .05, .055, z + .17), (x + i * .055, .012, z + .26), .02) for i in (-1, 0, 1)]), tris=(320, 300), paint=stripe)
+    trunk = [ball((0, .94, .38), (.27, .31, .36)), ball((0, .93, -.05), (.235, .245, .48)), ball((0, .95, -.5), (.25, .27, .32)), ball((0, 1.1, .42), (.16, .15, .24)), ball((0, 1.08, .62), (.18, .21, .22))] + both(lambda s: [ball((s * .16, .95, .44), (.13, .25, .21)), ball((s * .15, .92, -.52), (.13, .25, .23))])
+    skulls = [q for a in (-1.25, -.75, -.25, .25, .75, 1.25) for x, y in ((sin(a) * .25, 1.05 - cos(a) * .3),) for q in (ball((x, y, .74 - abs(a) * .06), (.046, .052, .046), M, 10), ball((x, y - .045, .765 - abs(a) * .06), (.028, .025, .025), M, 8))]
+    flames = [spike((x, y, z), (x * 2.2, y + h, z - .2), .035, G) for x, y, z, h in ((0, 1.24, .52, .2), (.05, 1.22, .42, .15), (-.05, 1.22, .42, .15), (0, 1.2, .3, .12))]
+    limb("body", trunk, saddled(trunk, -.34, .14, 1.2, .92, .012) + ring(.25, .3, 1.05, .7, .016) + skulls + flames, tris=2300, voxel=.022, paint=stripe)
+    up = lambda p: (p[0], p[1] + .1, p[2] + .2)
+    head = [ball(up(p), r) for p, r in (((0, 1.14, .74), (.19, .175, .2)), ((0, 1.07, .92), (.11, .085, .15)), ((0, 1.1, .56), (.17, .18, .2)))] + [ball((0, 1.05, 1.06), (.085, .04, .12))] + both(lambda s: [ball(up((s * .1, 1.09, .82)), (.085, .085, .1)), ball(up((s * .13, 1.31, .7)), (.055, .075, .035)), ball(up((s * .08, 1.2, .87)), (.055, .03, .05)), *curve([(s * .16, 1.2, .9), (s * .24, 1.08, .84), (s * .25, .96, .78)], [.07, .05, .01])])
+    face = [ball((0, 1.215, 1.265), (.045, .03, .03), N, 10)] + both(lambda s: [ball((s * .083, 1.28, 1.1), (.036, .024, .024), G, 10), spike((s * .055, 1.13, 1.2), (s * .052, .96, 1.22), .022), spike((s * .055, 1.05, 1.16), (s * .055, 1.15, 1.18), .014)])
+    limb("head", head, face, at=(0, 1.16, .74), tris=1500, voxel=.017, smooth=2, paint=lambda x, y, z: M if y > 1.23 and z < 1.04 and sin(z * 38 + abs(x) * 22) > .6 else None)
+    limb("tail", curve([(0, 1.02, -.76), (0, .86, -.96), (0, .72, -1.16), (0, .78, -1.36), (0, .98, -1.46)], [.062, .05, .044, .038, .03]), [spike((x, 1.0, -1.46), (x * 2.5, 1.2 + h, -1.5), .045, G) for x, h in ((0, .1), (.03, 0), (-.03, 0))], at=(0, 1.02, -.76), tris=340, voxel=.018, paint=lambda x, y, z: M if sin(z * 40) > .5 else None)
+
+BODIES = dict(gate=gate, crab=crab, spider=spider, scorpion=scorpion, serpent=serpent, tiger=tiger, buffalo=buffalo, deer=deer, elephant=elephant, sming=sming, lion=lion, bee=bee, bat=bat, bird=bird, jelly=jelly, krasue=krasue, toad=toad, crystal=crystal, coral=coral, mushroom=mushroom)
 
 def main(out, only=()):
     """Each body gets a scene of its own, so nothing that is already open in Blender is touched."""

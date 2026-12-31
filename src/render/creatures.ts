@@ -16,6 +16,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
+import type { Steed } from "../heroes.js";
 import type { IKind } from "../level/areas.js";
 
 /** `assets/wilds/<name>.glb`. The last four are no beasts: they glow round the clearings and stand at the ways out. */
@@ -40,8 +41,6 @@ export const WILDS = [
 type Wild = (typeof WILDS)[number];
 export type Growth = Extract<Wild, "coral" | "crystal" | "mushroom">;
 export type Body = Exclude<Wild, Growth | "gate">;
-/** No beast of the wilds: the swordsman calls it (`assets/wilds/buffalo.glb`), so only he loads it. */
-type Steed = "buffalo";
 export type WildModels = Readonly<Record<Wild, { readonly scene: Object3D }>>;
 export interface IPaint {
   readonly hide?: number;
@@ -184,37 +183,111 @@ function trot(limbs: Limbs): Move {
   };
 }
 
-/** The buffalo: three beats, the knees folding as each leg comes forward, and a seat that goes along. */
-function canter(limbs: Limbs, whole: Group): Move {
-  const legs = (["br", "bl", "fr", "fl"] as const).map((name, index) => {
-    const [leg, shin] = [get(limbs, `leg_${name}`), get(limbs, `shin_${name}`)];
-    shin.position.sub(leg.position);
-    leg.add(shin);
-    return { beat: Math.ceil(index / 2) * 2.1 + (index === 2 ? 0.5 : 0), leg, shin };
-  });
-  const [body, head, tail] = [get(limbs, "body"), get(limbs, "head"), get(limbs, "tail")];
-  const seat = new Object3D();
-  seat.name = "seat";
-  seat.position.set(0, 1.24, -0.1);
-  body.add(seat);
-  let [gait, was, then] = [0, 0, 0];
-  return (stride, time) => {
-    const dt = time - then;
-    // Standing, the legs come back under it.
-    const pace = dt > 0 ? (stride - was) / dt : 0;
-    gait = MathUtils.damp(gait, Math.min(1, pace / 9), 9, dt);
-    [was, then] = [stride, time];
-    const at = stride * 0.9;
-    for (const { beat, leg, shin } of legs) {
-      leg.rotation.x = Math.sin(at - beat) * 0.52 * gait;
-      shin.rotation.x = Math.max(0, -Math.cos(at - beat)) * 0.95 * gait;
-    }
-    whole.position.y = (0.03 + Math.sin(at + 0.6) * 0.045) * gait;
-    body.rotation.x = Math.sin(at - 0.8) * 0.045 * gait;
-    head.rotation.x = Math.sin(at + 0.4) * 0.09 * gait + Math.sin(time * 1.2) * 0.035;
-    tail.rotation.set(0.35 * gait, 0, Math.sin(time * 2.3) * 0.3);
-  };
+interface IGait {
+  /** Where the rider's hips go: up and ahead. */
+  readonly seat: readonly [up: number, ahead: number];
+  /** Radians of the legs' beat for each unit of stride. */
+  readonly beat: number;
+  /** Radians a leg swings either way, and how far its knee folds. */
+  readonly swing: number;
+  readonly fold: number;
+  /** Metres the body rises and falls. */
+  readonly bob: number;
+  /** When each leg comes forward: back right, back left, front right, front left. */
+  readonly beats: readonly [number, number, number, number];
 }
+/** Three beats and a moment in the air. */
+const CANTER = [0, 2.1, 2.6, 4.2] as const;
+/** No beasts of the wilds: a class calls its own, so only that class loads it. */
+const GAITS: Readonly<Record<Steed, IGait>> = {
+  buffalo: { beat: 0.9, beats: CANTER, bob: 0.045, fold: 0.95, seat: [1.24, -0.1], swing: 0.52 },
+  // It bounds: the hind legs push off nearly together, then the front ones land.
+  deer: {
+    beat: 0.8,
+    beats: [0, 0.5, 2.8, 3.3],
+    bob: 0.1,
+    fold: 1.2,
+    seat: [1.2, -0.1],
+    swing: 0.62,
+  },
+  // An elephant never leaves the ground: each side steps hind foot first, a quarter of a turn apart.
+  elephant: {
+    beat: 0.62,
+    beats: [0, 3.14, 1.57, 4.71],
+    bob: 0.03,
+    fold: 0.6,
+    seat: [1.86, 0.36],
+    swing: 0.4,
+  },
+  sming: {
+    beat: 0.8,
+    beats: [0, 0.8, 2.7, 3.5],
+    bob: 0.07,
+    fold: 1,
+    seat: [1.18, -0.1],
+    swing: 0.6,
+  },
+};
+/** What each mount wears. */
+const STEEDS: Readonly<Record<Steed, IPaint & { readonly name: string }>> = {
+  buffalo: { glow: 0x8a5a14, hide: 0x3d3933, mane: 0xa81f14, mark: 0x1c1919, name: "buffalo" },
+  deer: { glow: 0x8a5a14, hide: 0xb06f2a, mane: 0x17442c, mark: 0xe9d5a6, name: "deer" },
+  elephant: { glow: 0x8a5a14, hide: 0x4d4946, mane: 0x8f1d18, mark: 0xe0d2ac, name: "elephant" },
+  sming: { glow: 0x2a9a68, hide: 0x101116, mane: 0x5a1a26, mark: 0x4a7263, name: "sming" },
+};
+
+/** A mount: the knees fold as each leg comes forward, and a seat goes along. */
+const canter =
+  (gaitOf: IGait) =>
+  (limbs: Limbs, whole: Group): Move => {
+    const {
+      beat: rate,
+      beats,
+      bob,
+      fold,
+      seat: [up, ahead],
+      swing,
+    } = gaitOf;
+    const legs = (["br", "bl", "fr", "fl"] as const).map((name, index) => {
+      const [leg, shin] = [get(limbs, `leg_${name}`), get(limbs, `shin_${name}`)];
+      shin.position.sub(leg.position);
+      leg.add(shin);
+      return { beat: beats[index] ?? 0, leg, shin };
+    });
+    const [body, head, tail] = [get(limbs, "body"), get(limbs, "head"), get(limbs, "tail")];
+    // What only an elephant has: they hang from the head and go with it.
+    const [nose, ...ears] = ["nose", "ear_l", "ear_r"].map((name) => limbs.get(name));
+    for (const part of [nose, ...ears])
+      if (part !== undefined) {
+        part.position.sub(head.position);
+        head.add(part);
+      }
+    const seat = new Object3D();
+    seat.name = "seat";
+    seat.position.set(0, up, ahead);
+    body.add(seat);
+    let [gait, was, then] = [0, 0, 0];
+    return (stride, time) => {
+      const dt = time - then;
+      // Standing, the legs come back under it.
+      const pace = dt > 0 ? (stride - was) / dt : 0;
+      gait = MathUtils.damp(gait, Math.min(1, pace / 9), 9, dt);
+      [was, then] = [stride, time];
+      const at = stride * rate;
+      for (const { beat, leg, shin } of legs) {
+        leg.rotation.x = Math.sin(at - beat) * swing * gait;
+        shin.rotation.x = Math.max(0, -Math.cos(at - beat)) * fold * gait;
+      }
+      whole.position.y = (bob * 0.67 + Math.sin(at + 0.6) * bob) * gait;
+      body.rotation.x = Math.sin(at - 0.8) * bob * gait;
+      head.rotation.x = Math.sin(at + 0.4) * 0.09 * gait + Math.sin(time * 1.2) * 0.035;
+      tail.rotation.set(0.35 * gait, 0, Math.sin(time * 2.3) * 0.3);
+      nose?.rotation.set(Math.sin(time * 1.1) * 0.12 - 0.15 * gait, 0, Math.sin(time * 0.8) * 0.12);
+      for (const [side, ear] of ears.entries())
+        if (ear !== undefined)
+          ear.rotation.y = (side === 0 ? -1 : 1) * (0.4 + Math.sin(time * 1.9) * 0.22);
+    };
+  };
 
 /** One wing is sculpted; the other is its mirror. The whole of it hangs in the air and bobs. */
 function flap(rate: number, swing: number): (limbs: Limbs, whole: Group) => Move {
@@ -300,13 +373,16 @@ const MOVES: Readonly<Record<Body | Steed, (limbs: Limbs, whole: Group) => Move>
   bat: flap(11, 0.65),
   bee: flap(46, 0.5),
   bird: flap(8, 0.6),
-  buffalo: canter,
+  buffalo: canter(GAITS.buffalo),
   crab: crawl,
+  deer: canter(GAITS.deer),
+  elephant: canter(GAITS.elephant),
   jelly: drift,
   krasue: drift,
   lion: trot,
   scorpion: crawl,
   serpent: slither,
+  sming: canter(GAITS.sming),
   spider: crawl,
   tiger: trot,
   toad: hop,
@@ -354,3 +430,7 @@ export function createCreature<B extends Body | Steed>(
   step(0, 0, false, false, true);
   return { object, step };
 }
+
+/** The animal a class rides, in its own colours. */
+export const createSteed = (model: { readonly scene: Object3D }, steed: Steed): ICreature =>
+  createCreature({ [steed]: model } as Record<Steed, typeof model>, STEEDS[steed], steed);

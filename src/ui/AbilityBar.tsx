@@ -4,13 +4,16 @@ import type { GameState } from "../state.js";
 import dodge from "./art/dodge.webp";
 import talisman from "./art/talisman.webp";
 import archerAttack from "./art/archer-attack.webp";
+import archerRide from "./art/archer-ride.webp";
 import archerSkill from "./art/archer-skill.webp";
 import immortalAttack from "./art/immortal-attack.webp";
 import immortalFly from "./art/immortal-fly.webp";
 import immortalSkill from "./art/immortal-skill.webp";
 import musketeerAttack from "./art/musketeer-attack.webp";
+import musketeerRide from "./art/musketeer-ride.webp";
 import musketeerSkill from "./art/musketeer-skill.webp";
 import shamanAttack from "./art/shaman-attack.webp";
+import shamanRide from "./art/shaman-ride.webp";
 import shamanSkill from "./art/shaman-skill.webp";
 import swordsmanAttack from "./art/swordsman-attack.webp";
 import swordsmanRide from "./art/swordsman-ride.webp";
@@ -18,6 +21,12 @@ import swordsmanSkill from "./art/swordsman-skill.webp";
 import { Key, u } from "./kit.js";
 import { Orb } from "./Orb.js";
 
+const RIDES = {
+  buffalo: swordsmanRide,
+  deer: archerRide,
+  elephant: musketeerRide,
+  sming: shamanRide,
+} as const;
 const ICONS = {
   archer: { attack: archerAttack, skill: archerSkill },
   immortal: { attack: immortalAttack, skill: immortalSkill },
@@ -199,13 +208,13 @@ export function AbilityBar() {
             size={56}
           />
         )}
-        {hero.rides === true && (
+        {hero.rides !== undefined && (
           <Skill
             act="fly"
-            art={swordsmanRide}
+            art={RIDES[hero.rides.steed]}
             glow={riding}
             hint="V"
-            label={riding ? "ลงจากหลังควาย" : "เรียกควายมาขี่ วิ่งเร็วขึ้น"}
+            label={riding ? `ลงจากหลัง${hero.rides.label}` : `เรียก${hero.rides.label}มาขี่ วิ่งเร็วขึ้น`}
             size={56}
           />
         )}

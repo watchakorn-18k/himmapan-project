@@ -41,11 +41,6 @@ const STAND = 0.78;
 const FLIGHT = { climb: 5, haste: 1.6, high: 2.2, low: 1.4 } as const;
 /** How quickly the body reaches the speed the stick asks for, per second. */
 const GRIP = 18;
-/**
- * The buffalo. Like Twilight Princess's horse it has a high cap, a gentle start and a turn of its own
- * (zeldaret/tp src/d/actor/d_a_horse.cpp:171, :183, :157), tuned down to a forest's clearings.
- */
-const RIDE = { grip: 5, haste: 1.6, turn: 7 } as const;
 
 export class Player extends Fighter {
   readonly body: CharacterBody3D;
@@ -173,17 +168,16 @@ export class Player extends Fighter {
       else this.facingVector(this.#rollDirection);
       this.figure.rotation.y = Math.atan2(this.#rollDirection.x, this.#rollDirection.z);
     }
+    const mount = this.riding ? this.hero.rides : undefined;
     const speed =
       this.#dodgeRemaining > 0
         ? DODGE_SPEED * (this.#dodgeRemaining / ROLL)
-        : this.hero.speed *
-          this.haste *
-          (this.flying ? FLIGHT.haste : this.riding ? RIDE.haste : 1);
+        : this.hero.speed * this.haste * (this.flying ? FLIGHT.haste : (mount?.haste ?? 1));
     if (this.#dodgeRemaining > 0)
       this.body.velocity.copy(this.#rollDirection).multiplyScalar(speed);
     else {
       const { velocity } = this.body;
-      const grip = this.riding ? RIDE.grip : GRIP;
+      const grip = mount?.grip ?? GRIP;
       velocity.x = MathUtils.damp(velocity.x, move.x * speed, grip, dt);
       velocity.z = MathUtils.damp(velocity.z, -move.y * speed, grip, dt);
     }
@@ -227,7 +221,12 @@ export class Player extends Fighter {
     const { x, z } = this.body.velocity;
     const goal = speed > 0.5 ? Math.atan2(x, z) : rotation.y;
     const turn = object.rotation.y;
-    object.rotation.y = MathUtils.damp(turn, turn + wrap(goal - turn), RIDE.turn, dt);
+    object.rotation.y = MathUtils.damp(
+      turn,
+      turn + wrap(goal - turn),
+      this.hero.rides?.turn ?? 0,
+      dt,
+    );
     this.saddle = this.riding ? object.rotation.y : undefined;
     object.visible = this.riding;
     steed.step(dt, speed, false, false, this.riding);

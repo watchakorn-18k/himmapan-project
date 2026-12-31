@@ -1,0 +1,256 @@
+{
+  "name": "himmapan-archer-rides-the-deer",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "warmupFrames": 10,
+  "subject": "player",
+  "steps": [
+    {
+      "kind": "input",
+      "label": "choose",
+      "press": "Digit2",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ready",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "camp-mount",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "camp-ridden",
+      "waitTicks": 30,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "leave-camp",
+      "press": "KeyB",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "run-started",
+      "waitTicks": 600,
+      "release": true,
+      "untilResource": {
+        "id": "state",
+        "path": "runReady",
+        "equals": 1
+      }
+    },
+    {
+      "kind": "input",
+      "label": "mount",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "mounted",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "strike",
+      "press": "KeyF",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "struck",
+      "waitTicks": 50,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "canter",
+      "press": "KeyD",
+      "holdTicks": 40,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "ridden",
+      "waitTicks": 30,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "dismount",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "on-foot",
+      "waitTicks": 45,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "mount-again",
+      "press": "KeyV",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "up-again",
+      "waitTicks": 52,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "roll-off",
+      "press": "Space",
+      "holdTicks": 1,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "rolled",
+      "waitTicks": 60,
+      "release": true
+    },
+    {
+      "kind": "input",
+      "label": "walk",
+      "press": "KeyA",
+      "holdTicks": 10,
+      "release": true
+    },
+    {
+      "kind": "wait",
+      "label": "walked",
+      "waitTicks": 5,
+      "release": true
+    }
+  ],
+  "assert": {
+    "diagnostics": {
+      "noConsoleErrors": true,
+      "noNetworkErrors": true,
+      "runtimeReady": true
+    },
+    "resources": [
+      {
+        "id": "state",
+        "path": "heroClass",
+        "equals": "archer",
+        "changed": true
+      },
+      {
+        "id": "state",
+        "path": "riding",
+        "atSteps": [
+          {
+            "label": "camp-ready",
+            "equals": 0
+          },
+          {
+            "label": "camp-ridden",
+            "equals": 1
+          },
+          {
+            "label": "run-started",
+            "equals": 0
+          },
+          {
+            "label": "mounted",
+            "equals": 1
+          },
+          {
+            "label": "struck",
+            "equals": 1
+          },
+          {
+            "label": "ridden",
+            "equals": 1
+          },
+          {
+            "label": "on-foot",
+            "equals": 0
+          },
+          {
+            "label": "up-again",
+            "equals": 1
+          },
+          {
+            "label": "rolled",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "flying",
+        "atSteps": [
+          {
+            "label": "mounted",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "id": "state",
+        "path": "playerY",
+        "atSteps": [
+          {
+            "label": "mounted",
+            "lte": 0.85
+          },
+          {
+            "label": "rolled",
+            "lte": 0.85
+          }
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "mounted",
+        "entity": "player",
+        "minCount": 3
+      },
+      {
+        "name": "dismounted",
+        "entity": "player",
+        "minCount": 1
+      },
+      {
+        "name": "attack",
+        "entity": "player",
+        "minCount": 1
+      },
+      {
+        "name": "dodged",
+        "entity": "player",
+        "minCount": 1
+      }
+    ]
+  }
+}
